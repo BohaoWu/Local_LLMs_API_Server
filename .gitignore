@@ -218,3 +218,40 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# 用户密钥
+users.yaml
+api_key_stats.json
+
+# 请求日志
+log/*
+!log/.gitkeep
+
+# Claude Code 数据（容器内 /root/.claude）
+.claude-home/
+
+# config.yaml 备份
+*.bak-*
+
+# 浮世绘数据：nishikie.csv、meta.json 保密，只有前 1000 行的样本和脚本可以提交。
+# 数据目录已于 2026-11-27 移出仓库（见 docs/storage.md）；下面按文件名忽略，放回任何目录都生效。
+# 仓库里没有别的 meta.json，确实要提交其他 meta.json 时用 git add -f
+nishiki 2/*
+!nishiki 2/fetch_nishikie.py
+!nishiki 2/nishikie_sample.csv
+**/nishikie*.csv
+!**/nishikie_sample.csv
+**/meta.json
+
+# 崩溃转储：进程内存里有 users.yaml 的密钥和请求内容，绝不能提交（容器内 core_pattern 为 core，ulimit -c 不限）
+core
+core.[0-9]*
+# 编辑器临时文件（编辑 users.yaml 时会留下 .users.yaml.swp、users.yaml~ 等，内容同样是密钥）
+*.swp
+*.swo
+*~
+
+# 手册的 PDF 和打包文件：填有真实地址（.env 的 PUBLIC_URL），由 scripts/manual/package.sh 生成，不进仓库
+docs/api-manual.zip
+docs/api-manual.*.pdf
+docs/.api-manual.*.html

@@ -1,0 +1,8 @@
+# mistral-small-4-119b-2603（119B MoE，UD-Q4_K_M），模型自身的上下文上限 1048576
+# 权重是共享盘上的 GGUF（unsloth/Mistral-Small-4-119B-2603-GGUF），Ollama 直接读共享盘，不占本地盘；冷加载按约 275 MB/s 从共享盘读
+# num_ctx 写得比上限大不会生效；写大后显存按 num_ctx × 并行数增加。修改后约 30 秒内自动应用
+# /v1 接口不使用这里的 temperature 和 top_p，请求里不传时按 1 处理
+# 对话模板用 GGUF 自带的官方模板（llama-server 按 Jinja 渲染），不在这里写 TEMPLATE
+PARAMETER num_ctx 32768
+# 官方建议：不思考时 0~0.7，思考（reasoning_effort=high）时 0.7
+PARAMETER temperature 0.7

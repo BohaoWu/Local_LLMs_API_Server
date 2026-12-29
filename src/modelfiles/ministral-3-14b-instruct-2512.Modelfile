@@ -1,0 +1,8 @@
+# ministral-3-14b-instruct-2512（13.5B，Q4_K_M），模型自身的上下文上限 262144
+# 权重是共享盘上的 GGUF（mistralai/Ministral-3-14B-Instruct-2512-GGUF），Ollama 直接读共享盘，不占本地盘；冷加载按约 275 MB/s 从共享盘读
+# num_ctx 写得比上限大不会生效；写大后显存按 num_ctx × 并行数增加。修改后约 30 秒内自动应用
+# /v1 接口不使用这里的 temperature 和 top_p，请求里不传时按 1 处理
+# 对话模板用 GGUF 自带的官方模板（llama-server 按 Jinja 渲染），不在这里写 TEMPLATE
+PARAMETER num_ctx 32768
+# 官方建议 temperature 低于 0.1
+PARAMETER temperature 0.1

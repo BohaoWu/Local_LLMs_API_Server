@@ -1,0 +1,8 @@
+# mistral-7b-instruct-v0.3（7.2B，F16），模型自身的上下文上限 32768
+# 权重是共享盘上的 GGUF（MaziyarPanahi/Mistral-7B-Instruct-v0.3-GGUF），Ollama 直接读共享盘，不占本地盘；冷加载按约 275 MB/s 从共享盘读
+# num_ctx 写得比上限大不会生效；写大后显存按 num_ctx × 并行数增加。修改后约 30 秒内自动应用
+# /v1 接口不使用这里的 temperature 和 top_p，请求里不传时按 1 处理
+# 模板是 Ollama 识别出的 Mistral [INST] 格式；导入时自带的 stop 是 ChatML 的，这里改成 Mistral 的
+PARAMETER num_ctx 32768
+PARAMETER stop "[INST]"
+PARAMETER stop "[/INST]"

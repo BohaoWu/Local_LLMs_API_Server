@@ -1,0 +1,6 @@
+# llava:13b-v1.6-vicuna-fp16（13B，F16），模型自身的上下文上限 4096
+# num_ctx 写得比上限大不会生效；写大后显存按 num_ctx × 并行数增加。修改后约 30 秒内自动应用
+# /v1 接口不使用这里的 temperature 和 top_p，请求里不传时按 1 处理
+PARAMETER num_ctx 4096
+PARAMETER stop "USER:"
+PARAMETER stop "ASSSISTANT:"

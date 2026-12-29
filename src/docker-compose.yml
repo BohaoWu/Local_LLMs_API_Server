@@ -1,0 +1,67 @@
+services:
+  ollama:
+    build: .
+    image: local-llms-api-server
+    container_name: local-llms-api-server
+    restart: unless-stopped
+    ports:
+      - "8000:11434"
+    environment:
+      - TZ=Asia/Tokyo   # 日志时间和按天切分以日本时间为准
+      - OLLAMA_BASE_PORT=11435   # 每张 GPU 一个 ollama 实例，端口依次为 11435、11436...，只在容器内可见
+      - OLLAMA_HOST=127.0.0.1:11435   # docker exec 里的 ollama 命令默认连第一个实例（GPU0）
+      - OLLAMA_MODELS=/root/.ollama/models
+      - OLLAMA_MAX_LOADED_MODELS=1
+      - OLLAMA_NUM_PARALLEL=4   # 每张卡并行 4 路；显存约随 上下文 × 并行数 增长（72B、32768 上下文时约 84GB）
+      - OLLAMA_KEEP_ALIVE=2m   # 模型 2 分钟内没有请求就卸载，释放显存
+      - OLLAMA_CONTEXT_LENGTH=32768   # 默认上下文 32k；训练上下文更短的模型需在 Modelfile 里写 num_ctx（如 UniNER）
+      - CONFIG_FILE=/app/config.yaml
+      - SCAN_INTERVAL=30
+      - PUBLIC_URL=${PUBLIC_URL:?请在仓库根目录 .env 中设置 PUBLIC_URL（网关的对外访问地址）}   # 取自 .env，不写进仓库
+      - USERS_FILE=/root/Local_LLMs_API_Server/users.yaml
+      - KEY_STATS_FILE=/root/Local_LLMs_API_Server/api_key_stats.json
+      - LOG_DIR=/root/Local_LLMs_API_Server/log
+      - MAX_CONCURRENCY=4   # 每张 GPU 同时执行的请求数，应与 OLLAMA_NUM_PARALLEL 一致
+      - MAX_QUEUE_WAIT=300   # 最长排队秒数，超时返回 503 和 Retry-After
+      - GPU_MAX_MEMORY_OTHERS=1024   # 别人占用显存 < 1024MiB 且
+      - GPU_MAX_UTILIZATION=10       # 别人的 GPU 利用率 < 10% 才算空闲；所有卡都不空闲时返回 503
+      # 微调（见 finetune/__init__.py）：训练也只用空闲卡，训练期间该卡不接推理请求
+      - FINETUNE_DIR=/root/.ollama/finetune   # 上传文件、基座缓存、任务目录、SQLite
+      - FINETUNE_MIN_LEVEL=DOMESTIC_CONFERENCE   # 国内学会及以上级别可以微调
+      - FINETUNE_MAX_ACTIVE_JOBS=2   # 每个密钥同时排队/运行的任务数
+      - FINETUNE_MAX_HOURS=24        # 单任务最长训练时间
+      - FINETUNE_GGUF_OUTTYPE=f16    # 微调模型导出精度，q8_0 可省一半磁盘
+      - LOCAL_MODELS_DIR=/mnt/lab-data/models   # 容器内的共享模型目录，主机路径见 volumes
+      - CLAUDE_CONFIG_DIR=/root/.claude   # Claude Code 的配置（含 .claude.json）都放进这个持久化目录
+    volumes:
+      - ..:/root/Local_LLMs_API_Server
+      - ../.claude-home:/root/.claude   # Claude Code 的对话记录、记忆、登录信息，重建容器后保留
+      - /home/wubohao/local_llm_server/config.yaml:/app/config.yaml   # 读写，容器内可直接修改模型列表
+      - /workspace/local_llm:/root/.ollama
+      # 实验室共享模型（主机上 autofs 自动挂载的只读 CIFS），config.yaml 里用 local:<组织>/<仓库>/<版本> 引用
+      # 主机路径取自仓库根目录 .env 的 LAB_MODELS_DIR（src/.env 是它的软链接）；rslave：主机上重新挂载后容器里也能看到
+      - ${LAB_MODELS_DIR:-/mnt/lab-data/models}:/mnt/lab-data/models:ro,rslave
+    healthcheck:   # /health 在 GPU 状态查询失败时返回 503，docker ps 会显示 unhealthy
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:11434/health"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+    # 显式声明 GPU 设备节点：否则宿主机执行 systemctl daemon-reload（含 apt 升级时自动触发）后，
+    # 容器会失去 GPU 访问（Failed to initialize NVML: Unknown Error），只能重启容器恢复。
+    # 见 NVIDIA Container Toolkit 文档 Troubleshooting 一节。增减 GPU 时这里要同步修改。
+    devices:
+      - /dev/nvidiactl
+      - /dev/nvidia-uvm
+      - /dev/nvidia-uvm-tools
+      - /dev/nvidia0
+      - /dev/nvidia1
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  ollama-models:

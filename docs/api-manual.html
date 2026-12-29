@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab LLM API manual</title>
+<meta name="claude:search" content="A trilingual (Chinese, Japanese, English) user manual for a lab's self-hosted, OpenAI-compatible LLM API. It covers keys, available text and vision models, image input, turning off thinking, limits, priority queueing, batch-job advice and error codes, with copyable Python and curl examples. Reads like API reference documentation with a language switcher.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&family=Instrument+Sans:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3ece8);--mute:light-dark(#5b5551,#b3a8a2);--red:#ff4a1c;--line:light-dark(#e4dfdc,#33282300);--rule:light-dark(#e6e1de,#2f2622);--card:light-dark(#fff,#1b1411);--codebg:light-dark(#f6f3f1,#1d1613)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Instrument Sans","PingFang SC","Hiragino Sans","Noto Sans CJK SC","Microsoft YaHei","Yu Gothic",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band>*{max-width:1000px}
+.top{display:flex;justify-content:flex-end;gap:4px;padding:12px max(5vw,16px);background:var(--red)}
+.top a{color:#1a0a05;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.top a[aria-current]{background:#1a0a05;color:#fff}
+.top a:focus-visible,.toc a:focus-visible,.copy:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;border-bottom:1px solid var(--rule)}
+.hero>*{max-width:none}
+h1,h2{font-family:"Sofia Sans Condensed","PingFang SC","Hiragino Sans","Noto Sans CJK SC",sans-serif;font-weight:800;line-height:1.05;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px);padding-top:.2em}
+.hero p{font-size:17px;color:var(--ink)}
+.diagram{width:100%;height:auto;display:block}
+.diagram .card{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.diagram .mass{fill:var(--red)}
+.diagram .tick{fill:#1a0a05}
+.diagram .slot{fill:var(--red)}
+.diagram .line{fill:none;stroke:var(--ink);stroke-width:2.5}
+.diagram .arrowhead{fill:var(--ink)}
+.diagram .h{font:800 22px "Sofia Sans Condensed","PingFang SC","Hiragino Sans",sans-serif;fill:var(--ink)}
+.diagram .s{font:14px "Instrument Sans","PingFang SC","Hiragino Sans",sans-serif;fill:var(--mute)}
+.diagram .hm{font:800 26px "Sofia Sans Condensed","PingFang SC","Hiragino Sans",sans-serif;fill:#1a0a05}
+.diagram .sm{font:600 14px "Instrument Sans","PingFang SC","Hiragino Sans",sans-serif;fill:#1a0a05}
+.toc{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:2}}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid var(--rule)}
+.toc a:hover{border-color:var(--red);color:var(--red)}
+section.band{border-bottom:1px solid var(--rule)}
+p,li{max-width:70ch}
+a{color:var(--red)}
+strong{font-weight:600}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Mono","DejaVu Sans Mono","Noto Sans Mono CJK SC",monospace;font-size:.88em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+.code{position:relative;margin:1em 0;max-width:1000px}
+pre{margin:0;background:#1b1411;color:#f3ece8;padding:18px 20px;border-radius:10px;font-size:14px;line-height:1.55;overflow-x:auto;border-left:5px solid var(--red)}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal;white-space:pre}
+.copy{position:absolute;top:8px;right:8px;min-height:36px;min-width:44px;padding:6px 12px;border:0;border-radius:6px;background:var(--red);color:#1a0a05;font:600 13px "Instrument Sans",sans-serif;cursor:pointer}
+.scroll{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 12px 8px 0}
+td{border-bottom:1px solid var(--rule);padding:9px 12px 9px 0;vertical-align:top}
+td code{white-space:nowrap}
+.lang{display:none}.lang.on{display:block}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){:is(p,li) code{white-space:normal;overflow-wrap:anywhere}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}td code{white-space:normal}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.lang:lang(zh){font-family:"Instrument Sans","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+.lang:lang(ja){font-family:"Instrument Sans","Noto Sans CJK JP","Hiragino Sans","Yu Gothic",sans-serif}
+.lang:lang(zh) :is(h1,h2){font-family:"Sofia Sans Condensed","Noto Sans CJK SC","PingFang SC",sans-serif}
+.lang:lang(ja) :is(h1,h2){font-family:"Sofia Sans Condensed","Noto Sans CJK JP","Hiragino Sans",sans-serif}
+.lang:lang(ja) code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Mono","DejaVu Sans Mono","Noto Sans Mono CJK JP",monospace}
+@page{size:A4;margin:14mm 13mm 16mm}
+@media print{
+  :root{color-scheme:light;--bg:#fff;--ink:#111;--mute:#5b5551;--rule:#ddd6d2;--card:#fff;--codebg:#f3efec}
+  body{font-size:10.5pt;line-height:1.55}
+  .top,.toc,.copy{display:none!important}
+  .band{padding:0 0 14pt;border:0!important}
+  .band>*{max-width:none}
+  .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18pt;padding-bottom:16pt;margin-bottom:6pt;border-bottom:2pt solid var(--red)!important}
+  h1{font-size:26pt}h2{font-size:17pt;break-after:avoid;padding-top:6pt}
+  .hero p{font-size:10.5pt}
+  pre{background:#f6f3f1;color:#111;font-size:8.5pt;padding:9pt 11pt;white-space:pre-wrap;overflow-wrap:anywhere}
+  pre code{white-space:pre-wrap}
+  .code,tr,li{break-inside:avoid}
+  p{orphans:3;widows:3}
+  p:has(+.code){break-after:avoid}
+  .scroll{overflow:visible}
+  table{font-size:9.5pt}
+  td code{white-space:normal}
+  a{color:var(--ink)}
+}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="top"><a href="#zh" data-l="zh">中文</a><a href="#ja" data-l="ja">日本語</a><a href="#en" data-l="en">English</a></nav>
+<div class="lang" data-lang="zh" lang="zh-CN">
+<header class="hero band"><div class="heroText"><h1>实验室本地大模型 API 使用手册</h1><p>面向实验室成员。服务跑在实验室服务器的两张 GPU 上，请求和数据都不会发到外部。接口兼容 OpenAI，原来调用 ChatGPT 的代码只要改地址、密钥和模型名就能用。</p><div class="scroll"><table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td>地址</td><td><code>{{PUBLIC_URL}}</code></td></tr><tr><td>OpenAI SDK 的 base_url</td><td><code>{{PUBLIC_URL}}/v1</code></td></tr><tr><td>密钥</td><td>向管理员申请，每人一个。不要分享给别人，不要写进提交到 git 的代码</td></tr><tr><td>携带方式</td><td><code>Authorization: Bearer &lt;密钥&gt;</code> 或 <code>X-API-Key: &lt;密钥&gt;</code></td></tr><tr><td>最新版手册</td><td>浏览器打开 <code>{{PUBLIC_URL}}/manual</code>，登录框里密码填密钥，用户名随意；下载 PDF 等见“获取最新手册”</td></tr></tbody></table></div></div>
+<div class="heroPic"><svg viewBox="0 0 780 330" class="diagram" role="img" aria-label="网关">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+<rect x="10" y="120" width="150" height="80" rx="12" class="card"/>
+<text x="28" y="155" class="h">你的程序</text><text x="28" y="180" class="s">带密钥请求</text>
+<path d="M160 160H238" class="line" marker-end="url(#ar)"/>
+<rect x="240" y="70" width="250" height="190" rx="14" class="mass"/>
+<text x="262" y="108" class="hm">网关</text><text x="262" y="134" class="sm">按级别排队</text>
+<rect x="262" y="156" width="26" height="40" rx="5" class="tick" style="opacity:1.00"/><rect x="296" y="156" width="26" height="40" rx="5" class="tick" style="opacity:0.83"/><rect x="330" y="156" width="26" height="40" rx="5" class="tick" style="opacity:0.66"/><rect x="364" y="156" width="26" height="40" rx="5" class="tick" style="opacity:0.49"/><rect x="398" y="156" width="26" height="40" rx="5" class="tick" style="opacity:0.32"/><rect x="432" y="156" width="26" height="40" rx="5" class="tick" style="opacity:0.15"/>
+<text x="262" y="226" class="sm">高级别先执行</text>
+<path d="M490 140C525 140 525 80 558 80" class="line" marker-end="url(#ar)"/>
+<path d="M490 190C525 190 525 250 558 250" class="line" marker-end="url(#ar)"/>
+<g><rect x="560" y="20" width="200" height="118" rx="12" class="card"/><text x="578" y="52" class="h">GPU0</text><text x="578" y="76" class="s">同一时刻一个模型</text><rect x="578" y="92" width="26" height="26" rx="5" class="slot"/><rect x="612" y="92" width="26" height="26" rx="5" class="slot"/><rect x="646" y="92" width="26" height="26" rx="5" class="slot"/><rect x="680" y="92" width="26" height="26" rx="5" class="slot"/><text x="718" y="110" class="s">×4</text></g><g><rect x="560" y="192" width="200" height="118" rx="12" class="card"/><text x="578" y="224" class="h">GPU1</text><text x="578" y="248" class="s">同一时刻一个模型</text><rect x="578" y="264" width="26" height="26" rx="5" class="slot"/><rect x="612" y="264" width="26" height="26" rx="5" class="slot"/><rect x="646" y="264" width="26" height="26" rx="5" class="slot"/><rect x="680" y="264" width="26" height="26" rx="5" class="slot"/><text x="718" y="282" class="s">×4</text></g>
+<text x="240" y="300" class="s">排队超过 300 秒 → 503</text>
+</svg></div></header>
+<nav class="toc scroll"><a href="#zh-1">快速开始</a><a href="#zh-2">获取最新手册</a><a href="#zh-3">可用模型</a><a href="#zh-4">输入图片</a><a href="#zh-5">关闭思考</a><a href="#zh-6">UniNER 和 GoLLIE</a><a href="#zh-7">OPT-6.7B</a><a href="#zh-8">超长输入</a><a href="#zh-9">参数和限制</a><a href="#zh-10">排队和优先级</a><a href="#zh-11">批量任务</a><a href="#zh-12">错误码</a><a href="#zh-13">查看用量</a><a href="#zh-14">微调</a><a href="#zh-15">接口一览</a></nav><section class="band"><h2 id="zh-1">快速开始</h2><p>安装 <code>pip install openai</code>，然后：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>from openai import OpenAI
+
+client = OpenAI(
+    base_url=&quot;{{PUBLIC_URL}}/v1&quot;,
+    api_key=&quot;&lt;你的密钥&gt;&quot;,
+    max_retries=8,      # 服务器忙时自动退避重试，见“批量任务”
+    timeout=960,
+)
+
+resp = client.chat.completions.create(
+    model=&quot;qwen2.5:7b-instruct-fp16&quot;,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;用一句话介绍你自己&quot;}],
+    temperature=0,
+)
+print(resp.choices[0].message.content)</code></pre></div><p>不用 Python 时用 curl：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>curl {{PUBLIC_URL}}/v1/chat/completions \
+  -H &quot;Authorization: Bearer &lt;你的密钥&gt;&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;: &quot;qwen2.5:7b-instruct-fp16&quot;,
+       &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;你好&quot;}]}&#x27;</code></pre></div><p>确认密钥有效：<code>curl {{PUBLIC_URL}}/key_info -H &quot;Authorization: Bearer &lt;你的密钥&gt;&quot;</code>，会返回你的名字、级别和使用次数。</p></section><section class="band"><h2 id="zh-2">获取最新手册</h2><p>手册会随服务更新，以服务器上的为准。浏览器打开 <code>{{PUBLIC_URL}}/manual</code>，登录框里密码填密钥，用户名随意；页面上可以切换中文、日本語、English。</p><p>在命令行下载 PDF 或全部打包：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>curl -H &quot;Authorization: Bearer &lt;你的密钥&gt;&quot; &quot;{{PUBLIC_URL}}/manual?format=pdf&amp;lang=zh&quot; -o api-manual.zh.pdf
+curl -H &quot;Authorization: Bearer &lt;你的密钥&gt;&quot; &quot;{{PUBLIC_URL}}/manual?format=zip&quot; -o api-manual.zip</code></pre></div><p><code>format</code> 可选 <code>html</code>（默认）、<code>pdf</code>、<code>md</code>、<code>zip</code>（三种语言的网页版、PDF 和 Markdown）；<code>lang</code> 可选 <code>zh</code>、<code>ja</code>、<code>en</code>，不写时网页版按浏览器的语言，PDF 和 Markdown 为中文。</p></section><section class="band"><h2 id="zh-3">可用模型</h2><p>以 2026-12-25 为准，下表不会自动更新，实时列表用 <code>client.models.list()</code> 或 <code>GET /v1/models</code> 查看（模型增减后立即反映）。模型名要写全，包括冒号后面的部分。</p><div class="scroll"><table class="stack"><thead><tr><th>模型名</th><th>类型</th><th>上下文</th><th>说明</th></tr></thead><tbody><tr><td><code>qwen2.5:72b-instruct-q4_K_M</code></td><td>文本</td><td>32768</td><td>最强的文本模型，4-bit 量化</td></tr><tr><td><code>qwen2.5:7b-instruct-fp16</code></td><td>文本</td><td>32768</td><td>通用对话，速度快</td></tr><tr><td><code>uniner-7b-type</code></td><td>NER</td><td>2048</td><td>UniNER，固定的问答格式，见下文</td></tr><tr><td><code>gollie-7b-tf</code></td><td>信息抽取</td><td>16384</td><td>GoLLIE，按标注指南做抽取，只能用补全接口，见下文</td></tr><tr><td><code>opt-6.7b</code></td><td>基座（续写）</td><td>2048</td><td>OPT-6.7B，原始精度，没有做过指令微调，见下文</td></tr><tr><td><code>qwen2.5vl:7b-fp16</code></td><td>看图</td><td>32768</td><td>Qwen2.5-VL-7B，原始精度</td></tr><tr><td><code>qwen2.5vl:72b</code></td><td>看图</td><td>32768</td><td>Qwen2.5-VL-72B，4-bit 量化</td></tr><tr><td><code>qwen3-vl:8b-instruct-bf16</code></td><td>看图</td><td>32768</td><td>Qwen3-VL-8B，原始精度</td></tr><tr><td><code>qwen3.5:27b</code></td><td>看图、思考</td><td>32768</td><td>Qwen3.5-27B，4-bit 量化，默认先思考再回答</td></tr><tr><td><code>gemma4:31b</code></td><td>看图、思考</td><td>32768</td><td>Gemma 4 31B，4-bit 量化，默认先思考再回答</td></tr><tr><td><code>llama3.2-vision:11b-instruct-fp16</code></td><td>看图</td><td>32768</td><td>Llama-3.2-11B-Vision，原始精度</td></tr><tr><td><code>llava:13b-v1.6-vicuna-fp16</code></td><td>看图</td><td>4096</td><td>LLaVA-1.6-13B，原始精度</td></tr><tr><td><code>minicpm-v:8b-2.6-fp16</code></td><td>看图</td><td>32768</td><td>MiniCPM-V-2.6，原始精度</td></tr><tr><td><code>ministral-3-3b-instruct-2512</code></td><td>看图</td><td>32768</td><td>Ministral 3 3B，官方 BF16 版</td></tr><tr><td><code>ministral-3-8b-instruct-2512</code></td><td>看图</td><td>32768</td><td>Ministral 3 8B，官方 BF16 版</td></tr><tr><td><code>ministral-3-14b-instruct-2512</code></td><td>看图</td><td>32768</td><td>Ministral 3 14B，4-bit 量化</td></tr><tr><td><code>mistral-small-3.2-24b-instruct-2506</code></td><td>看图</td><td>32768</td><td>Mistral Small 3.2 24B，4-bit 量化</td></tr><tr><td><code>mistral-7b-instruct-v0.3</code></td><td>文本</td><td>32768</td><td>Mistral-7B-Instruct-v0.3，原始精度，NER 论文常用的 baseline</td></tr></tbody></table></div><ul><li>“上下文”是输入加输出的 token 上限，图片也算在内。输入超长时返回 400，见“超长输入”。</li><li><code>GET /llms_list</code> 会返回每个模型的上下文长度和默认参数。</li><li>列表里如果有名字以 <code>-yarn</code> 结尾的模型，是管理员用 YaRN 把上下文扩展得更长的版本。它对短文本的输出和原模型会略有不同，同一个实验不要混用。</li><li>Mistral 系列的 <code>ministral-3-*</code> 和 <code>mistral-small-3.2-*</code> 用官方对话模板：请求里没有 system 消息时，会自动加上一段约 550 token 的默认 system 提示（"You are Ministral…"）。做 baseline 时建议自己传 system 消息。</li><li>Mistral 系列的权重放在实验室共享盘上，一段时间没人用之后，第一次请求要先加载约 0.5～1.5 分钟，比其他模型慢。</li><li>目前没有向量（embedding）模型，<code>/v1/embeddings</code> 暂时用不了。</li><li>写论文时请注明量化方式：标“4-bit 量化”的是 Ollama 的 Q4_K_M 版本，分数可能比原版权重略低。</li><li>需要新模型请联系管理员。</li></ul></section><section class="band"><h2 id="zh-4">输入图片</h2><p>看图模型用 OpenAI 的 <code>image_url</code> 格式，图片转成 base64 的 data URI 放进去。请传 base64，不要传图片网址。一条消息里可以放多张图。</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>import base64
+
+def image_part(path):
+    data = base64.b64encode(open(path, &quot;rb&quot;).read()).decode()
+    mime = &quot;image/png&quot; if path.endswith(&quot;.png&quot;) else &quot;image/jpeg&quot;
+    return {&quot;type&quot;: &quot;image_url&quot;, &quot;image_url&quot;: {&quot;url&quot;: f&quot;data:{mime};base64,{data}&quot;}}
+
+resp = client.chat.completions.create(
+    model=&quot;qwen2.5vl:7b-fp16&quot;,
+    temperature=0,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Extract named entities (PER, LOC, ORG, MISC) from the tweet, &quot;
+                                 &quot;using the image as context. Answer only JSON: &quot;
+                                 &#x27;[{&quot;entity&quot;: ..., &quot;type&quot;: ...}].\n&#x27;
+                                 &quot;Tweet: Finally got it running on my MacBook in Tokyo!&quot;},
+        image_part(&quot;tweet_image.jpg&quot;),
+    ]}],
+)
+print(resp.choices[0].message.content)</code></pre></div><p>用 Ollama 原生接口时，图片放在消息的 <code>images</code> 里，是不带前缀的 base64 字符串列表：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>import base64, requests
+
+img = base64.b64encode(open(&quot;tweet_image.jpg&quot;, &quot;rb&quot;).read()).decode()
+r = requests.post(
+    &quot;{{PUBLIC_URL}}/api/chat&quot;,
+    headers={&quot;Authorization&quot;: &quot;Bearer &lt;你的密钥&gt;&quot;},
+    json={&quot;model&quot;: &quot;qwen2.5vl:7b-fp16&quot;, &quot;stream&quot;: False,
+          &quot;options&quot;: {&quot;temperature&quot;: 0},
+          &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Describe this image.&quot;, &quot;images&quot;: [img]}]},
+    timeout=960,
+)
+print(r.json()[&quot;message&quot;][&quot;content&quot;])</code></pre></div><p>模型有时会用 Markdown 代码块把 JSON 包起来，解析前先去掉 <code>```</code> 和 <code>json</code> 标记。</p></section><section class="band"><h2 id="zh-5">关闭思考</h2><p><code>qwen3.5:27b</code> 和 <code>gemma4:31b</code> 默认会先输出一段思考过程再回答，更慢、生成的 token 也更多。做抽取、分类这类任务时一般关掉：</p><ul><li>OpenAI 接口：传 <code>reasoning_effort=&quot;none&quot;</code></li><li>原生接口（<code>/api/chat</code>、<code>/api/generate</code>）：传 <code>&quot;think&quot;: false</code></li></ul><div class="code"><button type="button" class="copy">⧉</button><pre><code>resp = client.chat.completions.create(
+    model=&quot;qwen3.5:27b&quot;,
+    reasoning_effort=&quot;none&quot;,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;1+1=? Answer with a number only.&quot;}],
+)</code></pre></div><p>不关时，答案在 <code>message.content</code>，思考过程在 <code>message.reasoning</code>。</p></section><section class="band"><h2 id="zh-6">UniNER 和 GoLLIE</h2><p>**UniNER（<code>uniner-7b-type</code>）** 用固定的两轮对话：先给文本，再问一个实体类型。每次只能问一种类型，输出是 JSON 列表。服务端已经配好对话模板。请传 <code>temperature=0</code>：<code>/v1</code> 接口不传时按 1 处理，结果会随机变化。</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>resp = client.chat.completions.create(
+    model=&quot;uniner-7b-type&quot;,
+    messages=[
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Text: Alice moved from Paris to Kyoto to work at Nintendo.&quot;},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;I&#x27;ve read this text.&quot;},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What describes location in the text?&quot;},
+    ],
+    temperature=0,
+)
+print(resp.choices[0].message.content)   # 例如 [&quot;Paris&quot;, &quot;Kyoto&quot;]</code></pre></div><p>上下文只有 2048 token，长文本请先切分。超长时返回 400，见“超长输入”。</p><p>**GoLLIE（<code>gollie-7b-tf</code>）** 的输入是 Python 代码形式的标注指南加文本，模型续写出结果。服务端不套任何模板，请用补全接口 <code>/v1/completions</code>（<code>client.completions.create</code>）或 <code>/api/generate</code>，把完整 prompt 原样传进去。prompt 的写法见 <a href="https://github.com/hitz-zentroa/GoLLIE">GoLLIE 官方仓库</a>。</p></section><section class="band"><h2 id="zh-7">OPT-6.7B</h2><p><code>opt-6.7b</code> 是基座模型，只会续写，不会按指令回答。请用补全接口，把任务写成续写的形式，通常要带几个示例（few-shot）：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>resp = client.completions.create(
+    model=&quot;opt-6.7b&quot;,
+    prompt=&quot;Text: Alice met Bob in Paris.\nLocations: Paris\n\n&quot;
+           &quot;Text: Ken works in Kyoto.\nLocations:&quot;,
+    max_tokens=20, temperature=0, stop=[&quot;\n&quot;],
+)
+print(resp.choices[0].text)</code></pre></div><p>上下文只有 2048 token，few-shot 示例放不下时请减少示例数，见“超长输入”。</p></section><section class="band"><h2 id="zh-8">超长输入</h2><p>输入超过模型的上下文长度时，请求直接返回 400，不会生成，也不会截断。错误信息里有实际的 token 数和上限：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>{&quot;error&quot;: {&quot;message&quot;: &quot;input too long: 2823 tokens, but the context length of &#x27;uniner-7b-type&#x27; is 2048 tokens ...&quot;,
+           &quot;type&quot;: &quot;invalid_request_error&quot;, &quot;param&quot;: &quot;messages&quot;, &quot;code&quot;: &quot;context_length_exceeded&quot;,
+           &quot;prompt_tokens&quot;: 2823, &quot;context_length&quot;: 2048}}</code></pre></div><p>OpenAI SDK 会抛出 <code>BadRequestError</code>，不会自动重试，可以这样处理：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>from openai import BadRequestError
+
+try:
+    resp = client.chat.completions.create(model=&quot;uniner-7b-type&quot;, messages=messages, temperature=0)
+except BadRequestError as e:
+    if e.code != &quot;context_length_exceeded&quot;:
+        raise
+    print(&quot;输入超长：&quot;, e.body[&quot;prompt_tokens&quot;], &quot;上限：&quot;, e.body[&quot;context_length&quot;])</code></pre></div><p>原生接口 <code>/api/chat</code>、<code>/api/generate</code> 返回同样的信息，只是 <code>error</code> 是字符串，<code>code</code>、<code>prompt_tokens</code>、<code>context_length</code> 和它并列。</p><ul><li><strong>处理办法</strong>：拆分文本，减少 few-shot 示例，或换上下文更长的模型。</li><li><strong>给输出留位置</strong>：上下文由输入和输出共用。输入放得下、但生成时写满了不会报错，而是丢掉前面的内容后继续生成。所以输入长度加 <code>max_tokens</code> 不要超过上下文长度。</li><li><strong>对比多个模型时</strong>，按其中最小的上下文来设计 prompt 和示例数，否则有的模型跑得了、有的报错，比较不公平。</li><li><strong>检查旧结果</strong>：2026-12-18 之前超长的输入会被悄悄截断，丢掉前面的内容，不报错。旧结果里 <code>usage.prompt_tokens</code> 比预期少很多的（上下文 32768 的模型通常正好是 16386）就是被截断过，建议重跑。</li></ul></section><section class="band"><h2 id="zh-9">参数和限制</h2><div class="scroll"><table><thead><tr><th>项目</th><th>规则</th></tr></thead><tbody><tr><td>上下文长度</td><td>最多 32768 token，部分模型更短，见“可用模型”表</td></tr><tr><td>输出长度</td><td><code>max_tokens</code> 最大 8192，不传时按 8192 处理。建议按任务传一个合适的值</td></tr><tr><td>单次请求时长</td><td>最长 900 秒，超时返回 504</td></tr><tr><td>可复现</td><td>传 <code>temperature=0</code>，需要时再传 <code>seed</code></td></tr><tr><td>不传采样参数时</td><td><code>/v1</code> 接口的 <code>temperature</code> 和 <code>top_p</code> 都按 1 处理，结果每次不同；原生接口用模型自己的默认值（<code>/llms_list</code> 的 <code>parameters</code>）。做实验请始终明确传值</td></tr><tr><td>流式输出</td><td>支持，<code>stream=True</code></td></tr><tr><td>不要传的参数</td><td><code>num_ctx</code>、<code>num_batch</code> 这类加载参数：值和卡上的不一样时模型会重新加载，所有人都要等。<code>keep_alive</code> 会被忽略</td></tr><tr><td>不开放的接口</td><td>下载、删除模型等管理接口，返回 403</td></tr></tbody></table></div><p>模型 2 分钟没人用就会自动卸载，下次调用要重新加载：7B 几秒，72B 约 10 秒。所以一批任务里第一个请求会慢一些，这是正常的。</p></section><section class="band"><h2 id="zh-10">排队和优先级</h2><p>服务器有两张 GPU。每张卡同一时刻只跑一个模型，最多同时处理 4 个请求，其余请求排队。</p><ul><li><strong>按密钥级别排队</strong>：级别高的先执行，同级别先到先执行。高级别只插队，不会打断正在跑的请求。</li><li><strong>换模型要等</strong>：一张卡要先把当前模型的请求跑完，才会换成别的模型。为了避免来回换，刚换上的模型会优先连续处理一段时间，通常不超过 1 分钟：这段时间里，同级别、用这个模型的请求可以先于更早到的其他模型请求执行。不同模型的请求交替发，会互相拖慢。</li><li><strong>与别人共用</strong>：服务器上的其他程序占着某张卡时，这张卡不会分给本服务。两张卡都被占着时，请求先排队，卡空出来就执行；等了 60 秒仍没有卡，返回 503。</li><li><strong>排队上限</strong>：排队超过 300 秒返回 503，带 <code>Retry-After: 30</code>。</li></ul><div class="scroll"><table class="stack"><thead><tr><th>级别</th><th>值</th><th>用途</th><th>可微调</th></tr></thead><tbody><tr><td><code>DAILY_RESEARCH</code></td><td>1</td><td>日常研究</td><td></td></tr><tr><td><code>THESIS</code></td><td>2</td><td>毕业论文</td><td></td></tr><tr><td><code>DOMESTIC_CONFERENCE</code></td><td>3</td><td>国内学会</td><td>✓</td></tr><tr><td><code>INTERNATIONAL_CONFERENCE</code></td><td>4</td><td>国际学会</td><td>✓</td></tr><tr><td><code>SPECIAL</code></td><td>5</td><td>特殊级别</td><td>✓</td></tr><tr><td><code>URGENT</code></td><td>6</td><td>加急</td><td>✓</td></tr></tbody></table></div><p>截稿等情况需要临时提高级别，请联系管理员。</p></section><section class="band"><h2 id="zh-11">批量任务</h2><p>跑数据集时请按下面的方式写，对自己快，对别人也友好：</p><ol><li><strong>一次只跑一个模型</strong>：跑完一个模型的全部数据再换下一个。</li><li><strong>并发 4〜8</strong>：两张卡一共 8 个并行位置，再多只会排队，不会更快。</li><li><strong>遇到 502、503、504 退避重试</strong>：OpenAI SDK 设了 <code>max_retries</code> 就会自动重试，并遵守 <code>Retry-After</code>。自己写 HTTP 请求时请用指数退避，不要立即重试。</li><li><strong>边跑边存结果</strong>：中断后从断点继续，不用从头再跑。</li></ol><div class="code"><button type="button" class="copy">⧉</button><pre><code>import json
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from openai import BadRequestError, OpenAI
+
+client = OpenAI(base_url=&quot;{{PUBLIC_URL}}/v1&quot;,
+                api_key=&quot;&lt;你的密钥&gt;&quot;, max_retries=8, timeout=960)
+out = Path(&quot;pred.jsonl&quot;)
+done = {json.loads(l)[&quot;id&quot;] for l in out.open()} if out.exists() else set()
+
+def run(item):
+    try:
+        resp = client.chat.completions.create(
+            model=&quot;qwen2.5vl:7b-fp16&quot;, temperature=0, max_tokens=512,
+            messages=item[&quot;messages&quot;],
+        )
+    except BadRequestError as e:   # 输入超长等，重试没用：记下来，继续跑后面的
+        return {&quot;id&quot;: item[&quot;id&quot;], &quot;error&quot;: e.code or str(e)}
+    return {&quot;id&quot;: item[&quot;id&quot;], &quot;output&quot;: resp.choices[0].message.content}
+
+items = [x for x in map(json.loads, open(&quot;test.jsonl&quot;)) if x[&quot;id&quot;] not in done]
+with ThreadPoolExecutor(max_workers=6) as pool, out.open(&quot;a&quot;) as f:
+    for result in pool.map(run, items):
+        f.write(json.dumps(result, ensure_ascii=False) + &quot;\n&quot;)
+        f.flush()</code></pre></div></section><section class="band"><h2 id="zh-12">错误码</h2><div class="scroll"><table class="stack"><thead><tr><th>状态码</th><th>含义</th><th>怎么办</th></tr></thead><tbody><tr><td>400，<code>code</code> 为 <code>context_length_exceeded</code></td><td>输入超过模型的上下文长度</td><td>缩短或拆分输入，见“超长输入”</td></tr><tr><td>400，其他</td><td>参数有误</td><td>看返回的错误信息</td></tr><tr><td>401</td><td>没带密钥或密钥无效</td><td>检查密钥和请求头</td></tr><tr><td>403</td><td>调用了不开放的管理接口</td><td>不要调用 <code>/api/pull</code>、<code>/api/delete</code> 等</td></tr><tr><td>404</td><td>模型不存在（或是别人的微调模型）</td><td>检查模型名，要写全</td></tr><tr><td>500，<code>code</code> 为 <code>gpu_error</code></td><td>服务器访问不了 GPU</td><td>联系管理员</td></tr><tr><td>500，提示 <code>token repeat limit reached</code></td><td>模型一直重复同样的内容，被中止</td><td>修改 prompt，或减小 <code>max_tokens</code></td></tr><tr><td>502</td><td>后端出错</td><td>稍后重试</td></tr><tr><td>503</td><td>GPU 都被服务器上的其他程序占用，等了 60 秒仍没空出来；或排队超过 300 秒</td><td>按 <code>Retry-After</code> 等待后重试</td></tr><tr><td>504</td><td>生成超过 900 秒</td><td>减小 <code>max_tokens</code> 或缩短输入</td></tr></tbody></table></div></section><section class="band"><h2 id="zh-13">查看用量</h2><p><code>GET /key_info</code> 返回自己密钥的信息（示例数值）：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>{&quot;id&quot;: &quot;540f31dea3b17228&quot;, &quot;name&quot;: &quot;yourname&quot;, &quot;level&quot;: &quot;INTERNATIONAL_CONFERENCE&quot;,
+ &quot;level_label&quot;: &quot;国际学会&quot;, &quot;priority&quot;: 4, &quot;registered_at&quot;: &quot;2026-12-16T15:33:53+09:00&quot;,
+ &quot;request_count&quot;: 120, &quot;llm_call_count&quot;: 98, &quot;last_used_at&quot;: &quot;2026-12-16T18:02:11+09:00&quot;}</code></pre></div><p><code>request_count</code> 是所有请求数，<code>llm_call_count</code> 是其中实际调用了模型的次数。</p></section><section class="band"><h2 id="zh-14">微调</h2><p>服务支持 LoRA 微调（级别 3 及以上），训练好的模型只有自己的密钥能调用。目前还没有开放可微调的基座模型（<code>GET /v1/fine_tuning/bases</code> 返回空列表），需要时请联系管理员。开放后的流程是：上传 JSONL 训练数据 → 创建任务 → 查看进度 → 用返回的模型名调用，接口与 OpenAI 的 fine-tuning API 相同。</p></section><section class="band"><h2 id="zh-15">接口一览</h2><div class="scroll"><table><thead><tr><th>接口</th><th>说明</th></tr></thead><tbody><tr><td><code>POST /v1/chat/completions</code></td><td>对话（OpenAI 兼容），排队执行</td></tr><tr><td><code>POST /v1/completions</code></td><td>补全（OpenAI 兼容），排队执行</td></tr><tr><td><code>POST /api/chat</code>、<code>/api/generate</code></td><td>Ollama 原生接口，排队执行</td></tr><tr><td><code>GET /v1/models</code>、<code>/api/tags</code></td><td>可用模型列表</td></tr><tr><td><code>GET /llms_list</code></td><td>可用模型列表，带上下文长度和默认参数</td></tr><tr><td><code>GET /key_info</code></td><td>自己密钥的信息和用量</td></tr><tr><td><code>GET /manual</code></td><td>本手册。<code>?format=</code> 可选 <code>html</code>（默认）、<code>pdf</code>、<code>md</code>、<code>zip</code>，<code>&amp;lang=</code> 可选 <code>zh</code>、<code>ja</code>、<code>en</code></td></tr><tr><td><code>GET /health</code></td><td>服务状态，不需要密钥</td></tr><tr><td><code>/v1/files</code>、<code>/v1/fine_tuning/...</code>、<code>/ft/...</code></td><td>微调相关，目前未开放基座</td></tr></tbody></table></div></section></div><div class="lang" data-lang="ja" lang="ja">
+<header class="hero band"><div class="heroText"><h1>研究室ローカル LLM API 利用マニュアル</h1><p>研究室メンバー向けです。サービスは研究室サーバーの GPU 2 枚で動いており、リクエストやデータが外部に送られることはありません。API は OpenAI 互換なので、ChatGPT を呼んでいたコードは URL・キー・モデル名を変えるだけで使えます。</p><div class="scroll"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>URL</td><td><code>{{PUBLIC_URL}}</code></td></tr><tr><td>OpenAI SDK の base_url</td><td><code>{{PUBLIC_URL}}/v1</code></td></tr><tr><td>API キー</td><td>管理者に申請してください（1 人 1 つ）。他人と共有したり、git にコミットするコードに書いたりしないでください</td></tr><tr><td>キーの渡し方</td><td><code>Authorization: Bearer &lt;キー&gt;</code> または <code>X-API-Key: &lt;キー&gt;</code></td></tr><tr><td>最新版マニュアル</td><td>ブラウザで <code>{{PUBLIC_URL}}/manual</code> を開き、ログイン画面のパスワードにキーを入力（ユーザー名は任意）。PDF などのダウンロードは「最新マニュアルの入手」を参照</td></tr></tbody></table></div></div>
+<div class="heroPic"><svg viewBox="0 0 780 330" class="diagram" role="img" aria-label="ゲートウェイ">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+<rect x="10" y="120" width="150" height="80" rx="12" class="card"/>
+<text x="28" y="155" class="h">プログラム</text><text x="28" y="180" class="s">キー付きリクエスト</text>
+<path d="M160 160H238" class="line" marker-end="url(#ar)"/>
+<rect x="240" y="70" width="250" height="190" rx="14" class="mass"/>
+<text x="262" y="108" class="hm">ゲートウェイ</text><text x="262" y="134" class="sm">レベル順の待ち行列</text>
+<rect x="262" y="156" width="26" height="40" rx="5" class="tick" style="opacity:1.00"/><rect x="296" y="156" width="26" height="40" rx="5" class="tick" style="opacity:0.83"/><rect x="330" y="156" width="26" height="40" rx="5" class="tick" style="opacity:0.66"/><rect x="364" y="156" width="26" height="40" rx="5" class="tick" style="opacity:0.49"/><rect x="398" y="156" width="26" height="40" rx="5" class="tick" style="opacity:0.32"/><rect x="432" y="156" width="26" height="40" rx="5" class="tick" style="opacity:0.15"/>
+<text x="262" y="226" class="sm">高レベルが先</text>
+<path d="M490 140C525 140 525 80 558 80" class="line" marker-end="url(#ar)"/>
+<path d="M490 190C525 190 525 250 558 250" class="line" marker-end="url(#ar)"/>
+<g><rect x="560" y="20" width="200" height="118" rx="12" class="card"/><text x="578" y="52" class="h">GPU0</text><text x="578" y="76" class="s">同時に 1 モデル</text><rect x="578" y="92" width="26" height="26" rx="5" class="slot"/><rect x="612" y="92" width="26" height="26" rx="5" class="slot"/><rect x="646" y="92" width="26" height="26" rx="5" class="slot"/><rect x="680" y="92" width="26" height="26" rx="5" class="slot"/><text x="718" y="110" class="s">×4</text></g><g><rect x="560" y="192" width="200" height="118" rx="12" class="card"/><text x="578" y="224" class="h">GPU1</text><text x="578" y="248" class="s">同時に 1 モデル</text><rect x="578" y="264" width="26" height="26" rx="5" class="slot"/><rect x="612" y="264" width="26" height="26" rx="5" class="slot"/><rect x="646" y="264" width="26" height="26" rx="5" class="slot"/><rect x="680" y="264" width="26" height="26" rx="5" class="slot"/><text x="718" y="282" class="s">×4</text></g>
+<text x="240" y="300" class="s">300 秒超の待ち → 503</text>
+</svg></div></header>
+<nav class="toc scroll"><a href="#ja-1">クイックスタート</a><a href="#ja-2">最新マニュアルの入手</a><a href="#ja-3">利用できるモデル</a><a href="#ja-4">画像の入力</a><a href="#ja-5">思考をオフにする</a><a href="#ja-6">UniNER と GoLLIE</a><a href="#ja-7">OPT-6.7B</a><a href="#ja-8">長すぎる入力</a><a href="#ja-9">パラメータと制限</a><a href="#ja-10">待ち行列と優先度</a><a href="#ja-11">大量処理</a><a href="#ja-12">エラーコード</a><a href="#ja-13">利用状況の確認</a><a href="#ja-14">ファインチューニング</a><a href="#ja-15">API 一覧</a></nav><section class="band"><h2 id="ja-1">クイックスタート</h2><p><code>pip install openai</code> を実行してから：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>from openai import OpenAI
+
+client = OpenAI(
+    base_url=&quot;{{PUBLIC_URL}}/v1&quot;,
+    api_key=&quot;&lt;あなたのキー&gt;&quot;,
+    max_retries=8,      # 混雑時は自動でバックオフ再試行（「大量処理」を参照）
+    timeout=960,
+)
+
+resp = client.chat.completions.create(
+    model=&quot;qwen2.5:7b-instruct-fp16&quot;,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;一文で自己紹介してください&quot;}],
+    temperature=0,
+)
+print(resp.choices[0].message.content)</code></pre></div><p>Python を使わない場合は curl で：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>curl {{PUBLIC_URL}}/v1/chat/completions \
+  -H &quot;Authorization: Bearer &lt;あなたのキー&gt;&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;: &quot;qwen2.5:7b-instruct-fp16&quot;,
+       &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;こんにちは&quot;}]}&#x27;</code></pre></div><p>キーの確認：<code>curl {{PUBLIC_URL}}/key_info -H &quot;Authorization: Bearer &lt;あなたのキー&gt;&quot;</code> を実行すると、名前・レベル・利用回数が返ります。</p></section><section class="band"><h2 id="ja-2">最新マニュアルの入手</h2><p>マニュアルはサービスの更新に合わせて変わるので、サーバー上のものを最新版としてください。ブラウザで <code>{{PUBLIC_URL}}/manual</code> を開き、ログイン画面のパスワードにキーを入力します（ユーザー名は任意）。ページ上で中文・日本語・English を切り替えられます。</p><p>コマンドラインで PDF や一式をダウンロードする場合：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>curl -H &quot;Authorization: Bearer &lt;あなたのキー&gt;&quot; &quot;{{PUBLIC_URL}}/manual?format=pdf&amp;lang=ja&quot; -o api-manual.ja.pdf
+curl -H &quot;Authorization: Bearer &lt;あなたのキー&gt;&quot; &quot;{{PUBLIC_URL}}/manual?format=zip&quot; -o api-manual.zip</code></pre></div><p><code>format</code> は <code>html</code>（既定）、<code>pdf</code>、<code>md</code>、<code>zip</code>（3 言語の Web 版・PDF・Markdown 一式）です。<code>lang</code> は <code>zh</code>、<code>ja</code>、<code>en</code> で、省略すると Web 版はブラウザの言語、PDF と Markdown は中国語になります。</p></section><section class="band"><h2 id="ja-3">利用できるモデル</h2><p>2026-12-25 時点の一覧です。この表は自動更新されません。リアルタイムの一覧は <code>client.models.list()</code> または <code>GET /v1/models</code> で確認してください（モデルの追加・削除がすぐに反映されます）。モデル名はコロン以降も含めて正確に書いてください。</p><div class="scroll"><table class="stack"><thead><tr><th>モデル名</th><th>種類</th><th>コンテキスト</th><th>説明</th></tr></thead><tbody><tr><td><code>qwen2.5:72b-instruct-q4_K_M</code></td><td>テキスト</td><td>32768</td><td>最も高性能なテキストモデル、4-bit 量子化</td></tr><tr><td><code>qwen2.5:7b-instruct-fp16</code></td><td>テキスト</td><td>32768</td><td>汎用チャット、高速</td></tr><tr><td><code>uniner-7b-type</code></td><td>NER</td><td>2048</td><td>UniNER。決まった質問形式で使う（後述）</td></tr><tr><td><code>gollie-7b-tf</code></td><td>情報抽取</td><td>16384</td><td>GoLLIE。アノテーションガイドラインに沿って抽出。補完 API のみ（後述）</td></tr><tr><td><code>opt-6.7b</code></td><td>ベース（続きの生成）</td><td>2048</td><td>OPT-6.7B、元の精度。指示チューニングなし（後述）</td></tr><tr><td><code>qwen2.5vl:7b-fp16</code></td><td>画像入力</td><td>32768</td><td>Qwen2.5-VL-7B、元の精度</td></tr><tr><td><code>qwen2.5vl:72b</code></td><td>画像入力</td><td>32768</td><td>Qwen2.5-VL-72B、4-bit 量子化</td></tr><tr><td><code>qwen3-vl:8b-instruct-bf16</code></td><td>画像入力</td><td>32768</td><td>Qwen3-VL-8B、元の精度</td></tr><tr><td><code>qwen3.5:27b</code></td><td>画像入力・思考</td><td>32768</td><td>Qwen3.5-27B、4-bit 量子化。既定では思考してから回答</td></tr><tr><td><code>gemma4:31b</code></td><td>画像入力・思考</td><td>32768</td><td>Gemma 4 31B、4-bit 量子化。既定では思考してから回答</td></tr><tr><td><code>llama3.2-vision:11b-instruct-fp16</code></td><td>画像入力</td><td>32768</td><td>Llama-3.2-11B-Vision、元の精度</td></tr><tr><td><code>llava:13b-v1.6-vicuna-fp16</code></td><td>画像入力</td><td>4096</td><td>LLaVA-1.6-13B、元の精度</td></tr><tr><td><code>minicpm-v:8b-2.6-fp16</code></td><td>画像入力</td><td>32768</td><td>MiniCPM-V-2.6、元の精度</td></tr><tr><td><code>ministral-3-3b-instruct-2512</code></td><td>画像入力</td><td>32768</td><td>Ministral 3 3B、公式 BF16 版</td></tr><tr><td><code>ministral-3-8b-instruct-2512</code></td><td>画像入力</td><td>32768</td><td>Ministral 3 8B、公式 BF16 版</td></tr><tr><td><code>ministral-3-14b-instruct-2512</code></td><td>画像入力</td><td>32768</td><td>Ministral 3 14B、4-bit 量子化</td></tr><tr><td><code>mistral-small-3.2-24b-instruct-2506</code></td><td>画像入力</td><td>32768</td><td>Mistral Small 3.2 24B、4-bit 量子化</td></tr><tr><td><code>mistral-7b-instruct-v0.3</code></td><td>テキスト</td><td>32768</td><td>Mistral-7B-Instruct-v0.3、元の精度。NER 論文でよく使われる baseline</td></tr></tbody></table></div><ul><li>「コンテキスト」は入力と出力を合わせたトークン数の上限で、画像も含みます。入力が長すぎると 400 を返します（「長すぎる入力」を参照）。</li><li><code>GET /llms_list</code> は各モデルのコンテキスト長と既定パラメータも返します。</li><li>一覧に <code>-yarn</code> で終わる名前のモデルがあれば、管理者が YaRN でコンテキストを延ばした版です。短いテキストでも元のモデルと出力が少し変わるため、同じ実験で混ぜて使わないでください。</li><li>Mistral 系の <code>ministral-3-*</code> と <code>mistral-small-3.2-*</code> は公式のチャットテンプレートを使います。リクエストに system メッセージがないと、約 550 トークンの既定の system プロンプト（"You are Ministral…"）が自動で入ります。baseline として使う場合は system メッセージを自分で指定してください。</li><li>Mistral 系の重みは研究室の共有ディスクにあるため、しばらく使われていないと最初のリクエストで読み込みに 0.5〜1.5 分ほどかかり、他のモデルより遅くなります。</li><li>現在、埋め込み（embedding）モデルはないため、<code>/v1/embeddings</code> は使えません。</li><li>論文では量子化について明記してください。「4-bit 量子化」は Ollama の Q4_K_M 版で、元の重みよりスコアがやや低くなることがあります。</li><li>新しいモデルが必要な場合は管理者に連絡してください。</li></ul></section><section class="band"><h2 id="ja-4">画像の入力</h2><p>画像入力モデルには OpenAI の <code>image_url</code> 形式を使い、画像を base64 の data URI にして渡します。画像の URL ではなく base64 で渡してください。1 つのメッセージに複数枚の画像を入れられます。</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>import base64
+
+def image_part(path):
+    data = base64.b64encode(open(path, &quot;rb&quot;).read()).decode()
+    mime = &quot;image/png&quot; if path.endswith(&quot;.png&quot;) else &quot;image/jpeg&quot;
+    return {&quot;type&quot;: &quot;image_url&quot;, &quot;image_url&quot;: {&quot;url&quot;: f&quot;data:{mime};base64,{data}&quot;}}
+
+resp = client.chat.completions.create(
+    model=&quot;qwen2.5vl:7b-fp16&quot;,
+    temperature=0,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Extract named entities (PER, LOC, ORG, MISC) from the tweet, &quot;
+                                 &quot;using the image as context. Answer only JSON: &quot;
+                                 &#x27;[{&quot;entity&quot;: ..., &quot;type&quot;: ...}].\n&#x27;
+                                 &quot;Tweet: Finally got it running on my MacBook in Tokyo!&quot;},
+        image_part(&quot;tweet_image.jpg&quot;),
+    ]}],
+)
+print(resp.choices[0].message.content)</code></pre></div><p>Ollama ネイティブ API では、画像はメッセージの <code>images</code> に入れます（プレフィックスなしの base64 文字列のリスト）：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>import base64, requests
+
+img = base64.b64encode(open(&quot;tweet_image.jpg&quot;, &quot;rb&quot;).read()).decode()
+r = requests.post(
+    &quot;{{PUBLIC_URL}}/api/chat&quot;,
+    headers={&quot;Authorization&quot;: &quot;Bearer &lt;あなたのキー&gt;&quot;},
+    json={&quot;model&quot;: &quot;qwen2.5vl:7b-fp16&quot;, &quot;stream&quot;: False,
+          &quot;options&quot;: {&quot;temperature&quot;: 0},
+          &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Describe this image.&quot;, &quot;images&quot;: [img]}]},
+    timeout=960,
+)
+print(r.json()[&quot;message&quot;][&quot;content&quot;])</code></pre></div><p>モデルが JSON を Markdown のコードブロックで囲むことがあります。パースする前に <code>```</code> と <code>json</code> を取り除いてください。</p></section><section class="band"><h2 id="ja-5">思考をオフにする</h2><p><code>qwen3.5:27b</code> と <code>gemma4:31b</code> は既定で思考過程を出力してから回答するため、遅く、生成トークンも多くなります。抽出や分類のようなタスクでは通常オフにします：</p><ul><li>OpenAI API：<code>reasoning_effort=&quot;none&quot;</code> を渡す</li><li>ネイティブ API（<code>/api/chat</code>、<code>/api/generate</code>）：<code>&quot;think&quot;: false</code> を渡す</li></ul><div class="code"><button type="button" class="copy">⧉</button><pre><code>resp = client.chat.completions.create(
+    model=&quot;qwen3.5:27b&quot;,
+    reasoning_effort=&quot;none&quot;,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;1+1=? Answer with a number only.&quot;}],
+)</code></pre></div><p>オンのままの場合、回答は <code>message.content</code>、思考過程は <code>message.reasoning</code> に入ります。</p></section><section class="band"><h2 id="ja-6">UniNER と GoLLIE</h2><p>**UniNER（<code>uniner-7b-type</code>）** は決まった 2 ターンの対話で使います。まずテキストを渡し、次にエンティティタイプを 1 つ質問します。1 回の質問で 1 タイプのみで、出力は JSON リストです。対話テンプレートはサーバー側で設定済みです。<code>temperature=0</code> は必ず渡してください。<code>/v1</code> の API では省略すると 1 として扱われ、結果が毎回変わります。</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>resp = client.chat.completions.create(
+    model=&quot;uniner-7b-type&quot;,
+    messages=[
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Text: Alice moved from Paris to Kyoto to work at Nintendo.&quot;},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;I&#x27;ve read this text.&quot;},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What describes location in the text?&quot;},
+    ],
+    temperature=0,
+)
+print(resp.choices[0].message.content)   # 例：[&quot;Paris&quot;, &quot;Kyoto&quot;]</code></pre></div><p>コンテキストは 2048 トークンしかないので、長いテキストは先に分割してください。長すぎる場合は 400 を返します（「長すぎる入力」を参照）。</p><p>**GoLLIE（<code>gollie-7b-tf</code>）** の入力は、Python コード形式のアノテーションガイドラインとテキストで、モデルが続きを書いて結果を出力します。サーバー側ではテンプレートを一切適用しないので、補完 API <code>/v1/completions</code>（<code>client.completions.create</code>）または <code>/api/generate</code> に完全なプロンプトをそのまま渡してください。プロンプトの書き方は <a href="https://github.com/hitz-zentroa/GoLLIE">GoLLIE 公式リポジトリ</a> を参照してください。</p></section><section class="band"><h2 id="ja-7">OPT-6.7B</h2><p><code>opt-6.7b</code> はベースモデルで、文章の続きを書くだけで指示には従いません。補完 API を使い、タスクを「続きを書く」形にしてください。通常はいくつか例を付けます（few-shot）：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>resp = client.completions.create(
+    model=&quot;opt-6.7b&quot;,
+    prompt=&quot;Text: Alice met Bob in Paris.\nLocations: Paris\n\n&quot;
+           &quot;Text: Ken works in Kyoto.\nLocations:&quot;,
+    max_tokens=20, temperature=0, stop=[&quot;\n&quot;],
+)
+print(resp.choices[0].text)</code></pre></div><p>コンテキストは 2048 トークンしかないので、few-shot の例が収まらない場合は例を減らしてください（「長すぎる入力」を参照）。</p></section><section class="band"><h2 id="ja-8">長すぎる入力</h2><p>入力がモデルのコンテキスト長を超えると、リクエストは 400 を返します。生成も切り捨ても行いません。エラーには実際のトークン数と上限が含まれます：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>{&quot;error&quot;: {&quot;message&quot;: &quot;input too long: 2823 tokens, but the context length of &#x27;uniner-7b-type&#x27; is 2048 tokens ...&quot;,
+           &quot;type&quot;: &quot;invalid_request_error&quot;, &quot;param&quot;: &quot;messages&quot;, &quot;code&quot;: &quot;context_length_exceeded&quot;,
+           &quot;prompt_tokens&quot;: 2823, &quot;context_length&quot;: 2048}}</code></pre></div><p>OpenAI SDK では <code>BadRequestError</code> が発生し、自動再試行は行われません。次のように処理できます：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>from openai import BadRequestError
+
+try:
+    resp = client.chat.completions.create(model=&quot;uniner-7b-type&quot;, messages=messages, temperature=0)
+except BadRequestError as e:
+    if e.code != &quot;context_length_exceeded&quot;:
+        raise
+    print(&quot;入力が長すぎます：&quot;, e.body[&quot;prompt_tokens&quot;], &quot;上限：&quot;, e.body[&quot;context_length&quot;])</code></pre></div><p>ネイティブ API の <code>/api/chat</code> と <code>/api/generate</code> も同じ情報を返しますが、<code>error</code> は文字列で、<code>code</code>、<code>prompt_tokens</code>、<code>context_length</code> はそれと同じ階層にあります。</p><ul><li><strong>対処方法</strong>：テキストを分割する、few-shot の例を減らす、またはコンテキストの長いモデルを使ってください。</li><li><strong>出力の分を空けておく</strong>：コンテキストは入力と出力で共有します。入力が収まっていても生成中にいっぱいになった場合はエラーにならず、前の部分を捨てて生成を続けます。入力の長さと <code>max_tokens</code> の合計がコンテキスト長を超えないようにしてください。</li><li><strong>複数のモデルを比較する場合</strong>は、最も短いコンテキストに合わせてプロンプトと例の数を決めてください。そうしないと一部のモデルだけエラーになり、公平な比較になりません。</li><li><strong>以前の結果の確認</strong>：2026-12-18 より前は、長すぎる入力の前の部分がエラーなしで切り捨てられていました。以前の結果で <code>usage.prompt_tokens</code> が想定よりかなり少ないもの（コンテキスト 32768 のモデルでは通常ちょうど 16386）は切り捨てられているので、再実行をおすすめします。</li></ul></section><section class="band"><h2 id="ja-9">パラメータと制限</h2><div class="scroll"><table><thead><tr><th>項目</th><th>ルール</th></tr></thead><tbody><tr><td>コンテキスト長</td><td>最大 32768 トークン。より短いモデルもある（「利用できるモデル」の表を参照）</td></tr><tr><td>出力長</td><td><code>max_tokens</code> は最大 8192。省略時は 8192 として扱う。タスクに合った値を渡すことを推奨</td></tr><tr><td>1 リクエストの時間</td><td>最長 900 秒。超えると 504</td></tr><tr><td>再現性</td><td><code>temperature=0</code> を渡し、必要なら <code>seed</code> も渡す</td></tr><tr><td>サンプリングパラメータの省略時</td><td><code>/v1</code> の API では <code>temperature</code> と <code>top_p</code> がどちらも 1 になり、結果が毎回変わる。ネイティブ API ではモデルの既定値（<code>/llms_list</code> の <code>parameters</code>）を使う。実験では必ず明示する</td></tr><tr><td>ストリーミング</td><td>対応、<code>stream=True</code></td></tr><tr><td>渡さないでほしいパラメータ</td><td><code>num_ctx</code>、<code>num_batch</code> などのロード時パラメータ。カード上の値と異なるとモデルが再ロードされ、全員が待たされる。<code>keep_alive</code> は無視される</td></tr><tr><td>公開していない API</td><td>モデルのダウンロード・削除などの管理 API。403 を返す</td></tr></tbody></table></div><p>モデルは 2 分間使われないと自動でアンロードされ、次の呼び出しで再ロードされます（7B は数秒、72B は約 10 秒）。そのため、一連の処理の最初のリクエストだけ遅くなるのは正常です。</p></section><section class="band"><h2 id="ja-10">待ち行列と優先度</h2><p>サーバーには GPU が 2 枚あります。各カードは同時に 1 つのモデルだけを動かし、同時に処理できるリクエストは最大 4 件で、残りは待ち行列に入ります。</p><ul><li><strong>キーのレベル順</strong>：レベルの高いリクエストが先に実行され、同じレベルなら先着順です。高レベルは順番を追い越すだけで、実行中のリクエストを中断することはありません。</li><li><strong>モデルの切り替えは待ちが発生</strong>：カードは今のモデルのリクエストをすべて終えてから別のモデルに切り替えます。頻繁な切り替えを避けるため、切り替えた直後はしばらくの間（通常は 1 分以内）、同じモデルのリクエストを続けて処理します。この間は、同じレベルでそのモデルを使うリクエストが、先に届いた他のモデルのリクエストより先に実行されることがあります。異なるモデルへのリクエストを交互に送ると、互いに遅くなります。</li><li><strong>他の利用者との共用</strong>：サーバー上の他のプログラムがカードを使っている間、そのカードは本サービスに割り当てられません。2 枚とも使われている場合、リクエストは待ち行列に入り、カードが空き次第実行されます。60 秒待っても空かなければ 503 を返します。</li><li><strong>待ち時間の上限</strong>：300 秒を超えて待つと 503 と <code>Retry-After: 30</code> を返します。</li></ul><div class="scroll"><table class="stack"><thead><tr><th>レベル</th><th>値</th><th>用途</th><th>ファインチューニング</th></tr></thead><tbody><tr><td><code>DAILY_RESEARCH</code></td><td>1</td><td>日常の研究</td><td></td></tr><tr><td><code>THESIS</code></td><td>2</td><td>卒業・修士・博士論文</td><td></td></tr><tr><td><code>DOMESTIC_CONFERENCE</code></td><td>3</td><td>国内学会</td><td>✓</td></tr><tr><td><code>INTERNATIONAL_CONFERENCE</code></td><td>4</td><td>国際学会</td><td>✓</td></tr><tr><td><code>SPECIAL</code></td><td>5</td><td>特別</td><td>✓</td></tr><tr><td><code>URGENT</code></td><td>6</td><td>緊急</td><td>✓</td></tr></tbody></table></div><p>締め切り前などで一時的にレベルを上げたい場合は管理者に連絡してください。</p></section><section class="band"><h2 id="ja-11">大量処理</h2><p>データセットを処理するときは、次のように書いてください。自分にとって速く、他の人にも迷惑がかかりません：</p><ol><li><strong>一度に 1 つのモデルだけ</strong>：1 つのモデルで全データを処理し終えてから次のモデルに移る。</li><li><strong>並列数は 4〜8</strong>：GPU 2 枚で並列枠は合計 8 つ。それ以上増やしても待ち行列が伸びるだけで速くならない。</li><li><strong>502・503・504 はバックオフして再試行</strong>：OpenAI SDK は <code>max_retries</code> を設定すれば <code>Retry-After</code> に従って自動で再試行する。自前で HTTP リクエストを書く場合は指数バックオフを使い、すぐに再試行しない。</li><li><strong>結果を逐次保存</strong>：中断しても途中から再開でき、最初からやり直さずに済む。</li></ol><div class="code"><button type="button" class="copy">⧉</button><pre><code>import json
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from openai import BadRequestError, OpenAI
+
+client = OpenAI(base_url=&quot;{{PUBLIC_URL}}/v1&quot;,
+                api_key=&quot;&lt;あなたのキー&gt;&quot;, max_retries=8, timeout=960)
+out = Path(&quot;pred.jsonl&quot;)
+done = {json.loads(l)[&quot;id&quot;] for l in out.open()} if out.exists() else set()
+
+def run(item):
+    try:
+        resp = client.chat.completions.create(
+            model=&quot;qwen2.5vl:7b-fp16&quot;, temperature=0, max_tokens=512,
+            messages=item[&quot;messages&quot;],
+        )
+    except BadRequestError as e:   # 入力が長すぎる場合など。再試行しても無駄なので記録して次へ
+        return {&quot;id&quot;: item[&quot;id&quot;], &quot;error&quot;: e.code or str(e)}
+    return {&quot;id&quot;: item[&quot;id&quot;], &quot;output&quot;: resp.choices[0].message.content}
+
+items = [x for x in map(json.loads, open(&quot;test.jsonl&quot;)) if x[&quot;id&quot;] not in done]
+with ThreadPoolExecutor(max_workers=6) as pool, out.open(&quot;a&quot;) as f:
+    for result in pool.map(run, items):
+        f.write(json.dumps(result, ensure_ascii=False) + &quot;\n&quot;)
+        f.flush()</code></pre></div></section><section class="band"><h2 id="ja-12">エラーコード</h2><div class="scroll"><table class="stack"><thead><tr><th>ステータス</th><th>意味</th><th>対処</th></tr></thead><tbody><tr><td>400、<code>code</code> が <code>context_length_exceeded</code></td><td>入力がモデルのコンテキスト長を超えている</td><td>入力を短くするか分割する（「長すぎる入力」を参照）</td></tr><tr><td>400、その他</td><td>パラメータの誤り</td><td>エラーメッセージを確認</td></tr><tr><td>401</td><td>キーがない、または無効</td><td>キーとリクエストヘッダーを確認</td></tr><tr><td>403</td><td>公開していない管理 API を呼んだ</td><td><code>/api/pull</code>、<code>/api/delete</code> などは呼ばない</td></tr><tr><td>404</td><td>モデルが存在しない（または他人のファインチューニング済みモデル）</td><td>モデル名を正確に書いているか確認</td></tr><tr><td>500、<code>code</code> が <code>gpu_error</code></td><td>サーバーが GPU にアクセスできない</td><td>管理者に連絡</td></tr><tr><td>500、<code>token repeat limit reached</code> と表示</td><td>モデルが同じ内容を繰り返し続けたため中止された</td><td>プロンプトを見直すか、<code>max_tokens</code> を小さくする</td></tr><tr><td>502</td><td>バックエンドのエラー</td><td>しばらくして再試行</td></tr><tr><td>503</td><td>GPU が 2 枚ともサーバー上の他のプログラムに使われていて 60 秒待っても空かなかった、または 300 秒以上待った</td><td><code>Retry-After</code> の秒数待ってから再試行</td></tr><tr><td>504</td><td>生成が 900 秒を超えた</td><td><code>max_tokens</code> を減らすか入力を短くする</td></tr></tbody></table></div></section><section class="band"><h2 id="ja-13">利用状況の確認</h2><p><code>GET /key_info</code> は自分のキーの情報を返します（数値は例）：</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>{&quot;id&quot;: &quot;540f31dea3b17228&quot;, &quot;name&quot;: &quot;yourname&quot;, &quot;level&quot;: &quot;INTERNATIONAL_CONFERENCE&quot;,
+ &quot;level_label&quot;: &quot;国际学会&quot;, &quot;priority&quot;: 4, &quot;registered_at&quot;: &quot;2026-12-16T15:33:53+09:00&quot;,
+ &quot;request_count&quot;: 120, &quot;llm_call_count&quot;: 98, &quot;last_used_at&quot;: &quot;2026-12-16T18:02:11+09:00&quot;}</code></pre></div><p><code>request_count</code> は全リクエスト数、<code>llm_call_count</code> はそのうち実際にモデルを呼び出した回数です。<code>level_label</code> は中国語で返ります。</p></section><section class="band"><h2 id="ja-14">ファインチューニング</h2><p>LoRA によるファインチューニング（レベル 3 以上）に対応しており、学習したモデルは自分のキーからしか呼び出せません。ただし、現在ファインチューニング可能なベースモデルはまだ公開していません（<code>GET /v1/fine_tuning/bases</code> は空のリストを返します）。必要な場合は管理者に連絡してください。公開後の流れは、JSONL の学習データをアップロード → ジョブを作成 → 進捗を確認 → 返されたモデル名で呼び出し、で、API は OpenAI の fine-tuning API と同じです。</p></section><section class="band"><h2 id="ja-15">API 一覧</h2><div class="scroll"><table><thead><tr><th>エンドポイント</th><th>説明</th></tr></thead><tbody><tr><td><code>POST /v1/chat/completions</code></td><td>チャット（OpenAI 互換）、待ち行列で実行</td></tr><tr><td><code>POST /v1/completions</code></td><td>補完（OpenAI 互換）、待ち行列で実行</td></tr><tr><td><code>POST /api/chat</code>、<code>/api/generate</code></td><td>Ollama ネイティブ API、待ち行列で実行</td></tr><tr><td><code>GET /v1/models</code>、<code>/api/tags</code></td><td>利用できるモデルの一覧</td></tr><tr><td><code>GET /llms_list</code></td><td>利用できるモデルの一覧（コンテキスト長と既定パラメータ付き）</td></tr><tr><td><code>GET /key_info</code></td><td>自分のキーの情報と利用状況</td></tr><tr><td><code>GET /manual</code></td><td>このマニュアル。<code>?format=</code> は <code>html</code>（既定）、<code>pdf</code>、<code>md</code>、<code>zip</code>、<code>&amp;lang=</code> は <code>zh</code>、<code>ja</code>、<code>en</code></td></tr><tr><td><code>GET /health</code></td><td>サービスの状態（キー不要）</td></tr><tr><td><code>/v1/files</code>、<code>/v1/fine_tuning/...</code>、<code>/ft/...</code></td><td>ファインチューニング関連（ベースモデルは未公開）</td></tr></tbody></table></div></section></div><div class="lang" data-lang="en" lang="en">
+<header class="hero band"><div class="heroText"><h1>Lab local LLM API manual</h1><p>For lab members. The service runs on the two GPUs of the lab server; requests and data never leave it. The API is OpenAI-compatible, so code that called ChatGPT works after changing the URL, the key and the model name.</p><div class="scroll"><table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>URL</td><td><code>{{PUBLIC_URL}}</code></td></tr><tr><td>OpenAI SDK base_url</td><td><code>{{PUBLIC_URL}}/v1</code></td></tr><tr><td>API key</td><td>Ask the administrator; one per person. Don't share it, and don't put it in code you commit to git</td></tr><tr><td>How to send it</td><td><code>Authorization: Bearer &lt;key&gt;</code> or <code>X-API-Key: &lt;key&gt;</code></td></tr><tr><td>Latest manual</td><td>Open <code>{{PUBLIC_URL}}/manual</code> in a browser and enter your key as the password; any username works. To download the PDF and more, see “Getting the latest manual”</td></tr></tbody></table></div></div>
+<div class="heroPic"><svg viewBox="0 0 780 330" class="diagram" role="img" aria-label="Gateway">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="arrowhead"/></marker></defs>
+<rect x="10" y="120" width="150" height="80" rx="12" class="card"/>
+<text x="28" y="155" class="h">Your code</text><text x="28" y="180" class="s">request with key</text>
+<path d="M160 160H238" class="line" marker-end="url(#ar)"/>
+<rect x="240" y="70" width="250" height="190" rx="14" class="mass"/>
+<text x="262" y="108" class="hm">Gateway</text><text x="262" y="134" class="sm">Queue by level</text>
+<rect x="262" y="156" width="26" height="40" rx="5" class="tick" style="opacity:1.00"/><rect x="296" y="156" width="26" height="40" rx="5" class="tick" style="opacity:0.83"/><rect x="330" y="156" width="26" height="40" rx="5" class="tick" style="opacity:0.66"/><rect x="364" y="156" width="26" height="40" rx="5" class="tick" style="opacity:0.49"/><rect x="398" y="156" width="26" height="40" rx="5" class="tick" style="opacity:0.32"/><rect x="432" y="156" width="26" height="40" rx="5" class="tick" style="opacity:0.15"/>
+<text x="262" y="226" class="sm">higher level first</text>
+<path d="M490 140C525 140 525 80 558 80" class="line" marker-end="url(#ar)"/>
+<path d="M490 190C525 190 525 250 558 250" class="line" marker-end="url(#ar)"/>
+<g><rect x="560" y="20" width="200" height="118" rx="12" class="card"/><text x="578" y="52" class="h">GPU0</text><text x="578" y="76" class="s">one model at a time</text><rect x="578" y="92" width="26" height="26" rx="5" class="slot"/><rect x="612" y="92" width="26" height="26" rx="5" class="slot"/><rect x="646" y="92" width="26" height="26" rx="5" class="slot"/><rect x="680" y="92" width="26" height="26" rx="5" class="slot"/><text x="718" y="110" class="s">×4</text></g><g><rect x="560" y="192" width="200" height="118" rx="12" class="card"/><text x="578" y="224" class="h">GPU1</text><text x="578" y="248" class="s">one model at a time</text><rect x="578" y="264" width="26" height="26" rx="5" class="slot"/><rect x="612" y="264" width="26" height="26" rx="5" class="slot"/><rect x="646" y="264" width="26" height="26" rx="5" class="slot"/><rect x="680" y="264" width="26" height="26" rx="5" class="slot"/><text x="718" y="282" class="s">×4</text></g>
+<text x="240" y="300" class="s">queued &gt; 300 s → 503</text>
+</svg></div></header>
+<nav class="toc scroll"><a href="#en-1">Quick start</a><a href="#en-2">Getting the latest manual</a><a href="#en-3">Available models</a><a href="#en-4">Sending images</a><a href="#en-5">Turning off thinking</a><a href="#en-6">UniNER and GoLLIE</a><a href="#en-7">OPT-6.7B</a><a href="#en-8">Inputs that are too long</a><a href="#en-9">Parameters and limits</a><a href="#en-10">Queue and priority</a><a href="#en-11">Batch jobs</a><a href="#en-12">Error codes</a><a href="#en-13">Checking your usage</a><a href="#en-14">Fine-tuning</a><a href="#en-15">Endpoints</a></nav><section class="band"><h2 id="en-1">Quick start</h2><p>Run <code>pip install openai</code>, then:</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>from openai import OpenAI
+
+client = OpenAI(
+    base_url=&quot;{{PUBLIC_URL}}/v1&quot;,
+    api_key=&quot;&lt;your key&gt;&quot;,
+    max_retries=8,      # back off and retry automatically when the server is busy (see &quot;Batch jobs&quot;)
+    timeout=960,
+)
+
+resp = client.chat.completions.create(
+    model=&quot;qwen2.5:7b-instruct-fp16&quot;,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Introduce yourself in one sentence.&quot;}],
+    temperature=0,
+)
+print(resp.choices[0].message.content)</code></pre></div><p>Without Python, use curl:</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>curl {{PUBLIC_URL}}/v1/chat/completions \
+  -H &quot;Authorization: Bearer &lt;your key&gt;&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{&quot;model&quot;: &quot;qwen2.5:7b-instruct-fp16&quot;,
+       &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hello&quot;}]}&#x27;</code></pre></div><p>To check your key, run <code>curl {{PUBLIC_URL}}/key_info -H &quot;Authorization: Bearer &lt;your key&gt;&quot;</code>. It returns your name, level and usage counts.</p></section><section class="band"><h2 id="en-2">Getting the latest manual</h2><p>The manual changes as the service is updated, so treat the copy on the server as the current one. Open <code>{{PUBLIC_URL}}/manual</code> in a browser and enter your key as the password in the login prompt (any username works). You can switch between 中文, 日本語 and English on the page.</p><p>To download the PDF or everything as a zip from the command line:</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>curl -H &quot;Authorization: Bearer &lt;your key&gt;&quot; &quot;{{PUBLIC_URL}}/manual?format=pdf&amp;lang=en&quot; -o api-manual.en.pdf
+curl -H &quot;Authorization: Bearer &lt;your key&gt;&quot; &quot;{{PUBLIC_URL}}/manual?format=zip&quot; -o api-manual.zip</code></pre></div><p><code>format</code> is <code>html</code> (default), <code>pdf</code>, <code>md</code> or <code>zip</code> (the web page, PDFs and Markdown in all three languages). <code>lang</code> is <code>zh</code>, <code>ja</code> or <code>en</code>; without it the web page follows your browser's language, and the PDF and Markdown are in Chinese.</p></section><section class="band"><h2 id="en-3">Available models</h2><p>As of 2026-12-25. This table isn't updated automatically. For the live list, use <code>client.models.list()</code> or <code>GET /v1/models</code>, which reflect added and removed models immediately. Write model names in full, including the part after the colon.</p><div class="scroll"><table class="stack"><thead><tr><th>Model</th><th>Kind</th><th>Context</th><th>Notes</th></tr></thead><tbody><tr><td><code>qwen2.5:72b-instruct-q4_K_M</code></td><td>Text</td><td>32768</td><td>Strongest text model, 4-bit quantized</td></tr><tr><td><code>qwen2.5:7b-instruct-fp16</code></td><td>Text</td><td>32768</td><td>General chat, fast</td></tr><tr><td><code>uniner-7b-type</code></td><td>NER</td><td>2048</td><td>UniNER. Fixed question format (see below)</td></tr><tr><td><code>gollie-7b-tf</code></td><td>Information extraction</td><td>16384</td><td>GoLLIE. Extracts by annotation guidelines; completion API only (see below)</td></tr><tr><td><code>opt-6.7b</code></td><td>Base (continuation)</td><td>2048</td><td>OPT-6.7B, original precision. Not instruction-tuned (see below)</td></tr><tr><td><code>qwen2.5vl:7b-fp16</code></td><td>Vision</td><td>32768</td><td>Qwen2.5-VL-7B, original precision</td></tr><tr><td><code>qwen2.5vl:72b</code></td><td>Vision</td><td>32768</td><td>Qwen2.5-VL-72B, 4-bit quantized</td></tr><tr><td><code>qwen3-vl:8b-instruct-bf16</code></td><td>Vision</td><td>32768</td><td>Qwen3-VL-8B, original precision</td></tr><tr><td><code>qwen3.5:27b</code></td><td>Vision, thinking</td><td>32768</td><td>Qwen3.5-27B, 4-bit quantized; thinks before answering by default</td></tr><tr><td><code>gemma4:31b</code></td><td>Vision, thinking</td><td>32768</td><td>Gemma 4 31B, 4-bit quantized; thinks before answering by default</td></tr><tr><td><code>llama3.2-vision:11b-instruct-fp16</code></td><td>Vision</td><td>32768</td><td>Llama-3.2-11B-Vision, original precision</td></tr><tr><td><code>llava:13b-v1.6-vicuna-fp16</code></td><td>Vision</td><td>4096</td><td>LLaVA-1.6-13B, original precision</td></tr><tr><td><code>minicpm-v:8b-2.6-fp16</code></td><td>Vision</td><td>32768</td><td>MiniCPM-V-2.6, original precision</td></tr><tr><td><code>ministral-3-3b-instruct-2512</code></td><td>Vision</td><td>32768</td><td>Ministral 3 3B, official BF16 build</td></tr><tr><td><code>ministral-3-8b-instruct-2512</code></td><td>Vision</td><td>32768</td><td>Ministral 3 8B, official BF16 build</td></tr><tr><td><code>ministral-3-14b-instruct-2512</code></td><td>Vision</td><td>32768</td><td>Ministral 3 14B, 4-bit quantized</td></tr><tr><td><code>mistral-small-3.2-24b-instruct-2506</code></td><td>Vision</td><td>32768</td><td>Mistral Small 3.2 24B, 4-bit quantized</td></tr><tr><td><code>mistral-7b-instruct-v0.3</code></td><td>Text</td><td>32768</td><td>Mistral-7B-Instruct-v0.3, original precision; a common NER baseline</td></tr></tbody></table></div><ul><li>"Context" is the limit on input plus output tokens, images included. An input that is too long returns 400; see "Inputs that are too long".</li><li><code>GET /llms_list</code> also returns each model's context length and default parameters.</li><li>A model whose name ends in <code>-yarn</code> is a version whose context the administrator has extended with YaRN. Its output differs slightly from the original even for short texts, so don't mix the two in one experiment.</li><li>The Mistral models <code>ministral-3-*</code> and <code>mistral-small-3.2-*</code> use the official chat template: if a request has no system message, a default system prompt of about 550 tokens ("You are Ministral…") is added automatically. For baselines, pass your own system message.</li><li>The Mistral weights live on the lab's shared disk, so after a period of no use the first request has to load the model first, which takes about 0.5–1.5 minutes, longer than for other models.</li><li>There is no embedding model at the moment, so <code>/v1/embeddings</code> can't be used.</li><li>In papers, state the quantization. "4-bit quantized" means Ollama's Q4_K_M build, which may score slightly below the original weights.</li><li>Ask the administrator if you need another model.</li></ul></section><section class="band"><h2 id="en-4">Sending images</h2><p>Vision models take OpenAI's <code>image_url</code> format, with the image as a base64 data URI. Send base64, not an image URL. One message can hold several images.</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>import base64
+
+def image_part(path):
+    data = base64.b64encode(open(path, &quot;rb&quot;).read()).decode()
+    mime = &quot;image/png&quot; if path.endswith(&quot;.png&quot;) else &quot;image/jpeg&quot;
+    return {&quot;type&quot;: &quot;image_url&quot;, &quot;image_url&quot;: {&quot;url&quot;: f&quot;data:{mime};base64,{data}&quot;}}
+
+resp = client.chat.completions.create(
+    model=&quot;qwen2.5vl:7b-fp16&quot;,
+    temperature=0,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+        {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Extract named entities (PER, LOC, ORG, MISC) from the tweet, &quot;
+                                 &quot;using the image as context. Answer only JSON: &quot;
+                                 &#x27;[{&quot;entity&quot;: ..., &quot;type&quot;: ...}].\n&#x27;
+                                 &quot;Tweet: Finally got it running on my MacBook in Tokyo!&quot;},
+        image_part(&quot;tweet_image.jpg&quot;),
+    ]}],
+)
+print(resp.choices[0].message.content)</code></pre></div><p>With the native Ollama API, images go in the message's <code>images</code> field, as a list of base64 strings without the prefix:</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>import base64, requests
+
+img = base64.b64encode(open(&quot;tweet_image.jpg&quot;, &quot;rb&quot;).read()).decode()
+r = requests.post(
+    &quot;{{PUBLIC_URL}}/api/chat&quot;,
+    headers={&quot;Authorization&quot;: &quot;Bearer &lt;your key&gt;&quot;},
+    json={&quot;model&quot;: &quot;qwen2.5vl:7b-fp16&quot;, &quot;stream&quot;: False,
+          &quot;options&quot;: {&quot;temperature&quot;: 0},
+          &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Describe this image.&quot;, &quot;images&quot;: [img]}]},
+    timeout=960,
+)
+print(r.json()[&quot;message&quot;][&quot;content&quot;])</code></pre></div><p>Models sometimes wrap JSON in a Markdown code block. Strip the <code>```</code> and <code>json</code> markers before parsing.</p></section><section class="band"><h2 id="en-5">Turning off thinking</h2><p><code>qwen3.5:27b</code> and <code>gemma4:31b</code> write out their reasoning before answering by default, which is slower and generates more tokens. For tasks such as extraction or classification, you usually turn it off:</p><ul><li>OpenAI API: pass <code>reasoning_effort=&quot;none&quot;</code></li><li>Native API (<code>/api/chat</code>, <code>/api/generate</code>): pass <code>&quot;think&quot;: false</code></li></ul><div class="code"><button type="button" class="copy">⧉</button><pre><code>resp = client.chat.completions.create(
+    model=&quot;qwen3.5:27b&quot;,
+    reasoning_effort=&quot;none&quot;,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;1+1=? Answer with a number only.&quot;}],
+)</code></pre></div><p>With thinking on, the answer is in <code>message.content</code> and the reasoning in <code>message.reasoning</code>.</p></section><section class="band"><h2 id="en-6">UniNER and GoLLIE</h2><p>**UniNER (<code>uniner-7b-type</code>)** uses a fixed two-turn conversation: first give the text, then ask about one entity type. One type per question; the output is a JSON list. The chat template is already set on the server. Pass <code>temperature=0</code> yourself: the <code>/v1</code> API uses 1 if you omit it, and results vary from run to run.</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>resp = client.chat.completions.create(
+    model=&quot;uniner-7b-type&quot;,
+    messages=[
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Text: Alice moved from Paris to Kyoto to work at Nintendo.&quot;},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;I&#x27;ve read this text.&quot;},
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What describes location in the text?&quot;},
+    ],
+    temperature=0,
+)
+print(resp.choices[0].message.content)   # e.g. [&quot;Paris&quot;, &quot;Kyoto&quot;]</code></pre></div><p>The context is only 2048 tokens; split long texts first. A text that is too long returns 400; see "Inputs that are too long".</p><p>**GoLLIE (<code>gollie-7b-tf</code>)** takes annotation guidelines written as Python code plus the text, and the model continues it with the result. The server applies no template, so send the full prompt unchanged to the completion API, <code>/v1/completions</code> (<code>client.completions.create</code>) or <code>/api/generate</code>. See the <a href="https://github.com/hitz-zentroa/GoLLIE">GoLLIE repository</a> for how to write the prompt.</p></section><section class="band"><h2 id="en-7">OPT-6.7B</h2><p><code>opt-6.7b</code> is a base model: it continues text and doesn't follow instructions. Use the completion API and phrase the task as text to continue, usually with a few examples (few-shot):</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>resp = client.completions.create(
+    model=&quot;opt-6.7b&quot;,
+    prompt=&quot;Text: Alice met Bob in Paris.\nLocations: Paris\n\n&quot;
+           &quot;Text: Ken works in Kyoto.\nLocations:&quot;,
+    max_tokens=20, temperature=0, stop=[&quot;\n&quot;],
+)
+print(resp.choices[0].text)</code></pre></div><p>The context is only 2048 tokens. If your few-shot examples don't fit, use fewer; see "Inputs that are too long".</p></section><section class="band"><h2 id="en-8">Inputs that are too long</h2><p>If the input is longer than the model's context, the request returns 400. Nothing is generated and nothing is cut. The error gives the actual token count and the limit:</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>{&quot;error&quot;: {&quot;message&quot;: &quot;input too long: 2823 tokens, but the context length of &#x27;uniner-7b-type&#x27; is 2048 tokens ...&quot;,
+           &quot;type&quot;: &quot;invalid_request_error&quot;, &quot;param&quot;: &quot;messages&quot;, &quot;code&quot;: &quot;context_length_exceeded&quot;,
+           &quot;prompt_tokens&quot;: 2823, &quot;context_length&quot;: 2048}}</code></pre></div><p>The OpenAI SDK raises <code>BadRequestError</code> and doesn't retry. You can handle it like this:</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>from openai import BadRequestError
+
+try:
+    resp = client.chat.completions.create(model=&quot;uniner-7b-type&quot;, messages=messages, temperature=0)
+except BadRequestError as e:
+    if e.code != &quot;context_length_exceeded&quot;:
+        raise
+    print(&quot;Input too long:&quot;, e.body[&quot;prompt_tokens&quot;], &quot;limit:&quot;, e.body[&quot;context_length&quot;])</code></pre></div><p>The native API, <code>/api/chat</code> and <code>/api/generate</code>, returns the same information, but <code>error</code> is a string and <code>code</code>, <code>prompt_tokens</code> and <code>context_length</code> sit next to it.</p><ul><li><strong>What to do</strong>: split the text, use fewer few-shot examples, or use a model with a longer context.</li><li><strong>Leave room for the output</strong>: input and output share the context. If the input fits but generation fills the context, there is no error: earlier content is dropped and generation continues. Keep the input length plus <code>max_tokens</code> within the context length.</li><li><strong>When comparing models</strong>, design the prompt and number of examples for the smallest context among them. Otherwise some models return errors and the comparison isn't fair.</li><li><strong>Check older results</strong>: before 2026-12-18, the beginning of an input that was too long was silently dropped with no error. In older results, a <code>usage.prompt_tokens</code> much lower than expected (usually exactly 16386 for a model with a context of 32768) means the input was cut, and we recommend rerunning it.</li></ul></section><section class="band"><h2 id="en-9">Parameters and limits</h2><div class="scroll"><table><thead><tr><th>Item</th><th>Rule</th></tr></thead><tbody><tr><td>Context length</td><td>Up to 32768 tokens, shorter for some models; see the table in "Available models"</td></tr><tr><td>Output length</td><td><code>max_tokens</code> is capped at 8192 and treated as 8192 if omitted. Pass a value that fits the task</td></tr><tr><td>Request time</td><td>At most 900 seconds; after that you get 504</td></tr><tr><td>Reproducibility</td><td>Pass <code>temperature=0</code>, and <code>seed</code> if needed</td></tr><tr><td>If you omit sampling parameters</td><td>The <code>/v1</code> API uses 1 for both <code>temperature</code> and <code>top_p</code>, so results vary; the native API uses the model's own defaults (<code>parameters</code> in <code>/llms_list</code>). Always set them explicitly in experiments</td></tr><tr><td>Streaming</td><td>Supported, <code>stream=True</code></td></tr><tr><td>Parameters not to send</td><td>Load-time parameters such as <code>num_ctx</code> and <code>num_batch</code>: a value different from the one on the GPU reloads the model and makes everyone wait. <code>keep_alive</code> is ignored</td></tr><tr><td>Endpoints not available</td><td>Model management such as downloading and deleting models; returns 403</td></tr></tbody></table></div><p>A model that nobody uses for 2 minutes is unloaded, and the next call loads it again: a few seconds for 7B, about 10 seconds for 72B. So it's normal for the first request of a batch to be slower.</p></section><section class="band"><h2 id="en-10">Queue and priority</h2><p>The server has two GPUs. Each GPU runs one model at a time and handles up to 4 requests at once; the rest wait in the queue.</p><ul><li><strong>Ordered by key level</strong>: higher levels run first, and requests at the same level run in arrival order. A higher level only moves ahead in the queue; it never interrupts a running request.</li><li><strong>Switching models means waiting</strong>: a GPU finishes all requests for its current model before switching to another. To avoid constant switching, a newly loaded model keeps the GPU for a while (usually up to a minute) as long as requests for it keep coming. During that time, requests for that model can run before earlier requests at the same level for other models. Alternating requests between different models slows both down.</li><li><strong>Shared with others</strong>: while another program on the server is using a GPU, that GPU isn't given to this service. If both GPUs are taken, your request waits in the queue and runs as soon as one is free; if none frees up within 60 seconds, you get 503.</li><li><strong>Queue limit</strong>: after 300 seconds in the queue you get 503 with <code>Retry-After: 30</code>.</li></ul><div class="scroll"><table class="stack"><thead><tr><th>Level</th><th>Value</th><th>Use</th><th>Fine-tuning</th></tr></thead><tbody><tr><td><code>DAILY_RESEARCH</code></td><td>1</td><td>Day-to-day research</td><td></td></tr><tr><td><code>THESIS</code></td><td>2</td><td>Thesis</td><td></td></tr><tr><td><code>DOMESTIC_CONFERENCE</code></td><td>3</td><td>Domestic conference</td><td>✓</td></tr><tr><td><code>INTERNATIONAL_CONFERENCE</code></td><td>4</td><td>International conference</td><td>✓</td></tr><tr><td><code>SPECIAL</code></td><td>5</td><td>Special</td><td>✓</td></tr><tr><td><code>URGENT</code></td><td>6</td><td>Urgent</td><td>✓</td></tr></tbody></table></div><p>To raise your level for a while, for example before a deadline, contact the administrator.</p></section><section class="band"><h2 id="en-11">Batch jobs</h2><p>When running over a dataset, write your code like this. It's faster for you and fair to everyone else:</p><ol><li><strong>One model at a time</strong>: finish all the data with one model before moving to the next.</li><li><strong>4 to 8 concurrent requests</strong>: the two GPUs have 8 slots in total; more only makes the queue longer, not faster.</li><li><strong>Back off and retry on 502, 503 and 504</strong>: the OpenAI SDK retries automatically when <code>max_retries</code> is set, and honours <code>Retry-After</code>. If you write your own HTTP requests, use exponential backoff and don't retry immediately.</li><li><strong>Save results as you go</strong>: after an interruption you can resume instead of starting over.</li></ol><div class="code"><button type="button" class="copy">⧉</button><pre><code>import json
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from openai import BadRequestError, OpenAI
+
+client = OpenAI(base_url=&quot;{{PUBLIC_URL}}/v1&quot;,
+                api_key=&quot;&lt;your key&gt;&quot;, max_retries=8, timeout=960)
+out = Path(&quot;pred.jsonl&quot;)
+done = {json.loads(l)[&quot;id&quot;] for l in out.open()} if out.exists() else set()
+
+def run(item):
+    try:
+        resp = client.chat.completions.create(
+            model=&quot;qwen2.5vl:7b-fp16&quot;, temperature=0, max_tokens=512,
+            messages=item[&quot;messages&quot;],
+        )
+    except BadRequestError as e:   # e.g. input too long; retrying won&#x27;t help, so record it and go on
+        return {&quot;id&quot;: item[&quot;id&quot;], &quot;error&quot;: e.code or str(e)}
+    return {&quot;id&quot;: item[&quot;id&quot;], &quot;output&quot;: resp.choices[0].message.content}
+
+items = [x for x in map(json.loads, open(&quot;test.jsonl&quot;)) if x[&quot;id&quot;] not in done]
+with ThreadPoolExecutor(max_workers=6) as pool, out.open(&quot;a&quot;) as f:
+    for result in pool.map(run, items):
+        f.write(json.dumps(result, ensure_ascii=False) + &quot;\n&quot;)
+        f.flush()</code></pre></div></section><section class="band"><h2 id="en-12">Error codes</h2><div class="scroll"><table class="stack"><thead><tr><th>Status</th><th>Meaning</th><th>What to do</th></tr></thead><tbody><tr><td>400 with <code>code</code> <code>context_length_exceeded</code></td><td>The input is longer than the model's context</td><td>Shorten or split the input; see "Inputs that are too long"</td></tr><tr><td>400, other</td><td>Invalid parameters</td><td>Read the error message</td></tr><tr><td>401</td><td>Missing or invalid key</td><td>Check the key and the request header</td></tr><tr><td>403</td><td>Called a model management endpoint</td><td>Don't call <code>/api/pull</code>, <code>/api/delete</code> and similar</td></tr><tr><td>404</td><td>Model doesn't exist (or is someone else's fine-tuned model)</td><td>Check that the model name is complete</td></tr><tr><td>500 with <code>code</code> <code>gpu_error</code></td><td>The server can't access its GPUs</td><td>Contact the administrator</td></tr><tr><td>500 with <code>token repeat limit reached</code></td><td>The model kept repeating itself and was stopped</td><td>Change the prompt or lower <code>max_tokens</code></td></tr><tr><td>502</td><td>Backend error</td><td>Retry later</td></tr><tr><td>503</td><td>Both GPUs taken by other programs on the server for 60 seconds, or queued for more than 300 seconds</td><td>Wait for <code>Retry-After</code> seconds, then retry</td></tr><tr><td>504</td><td>Generation took more than 900 seconds</td><td>Lower <code>max_tokens</code> or shorten the input</td></tr></tbody></table></div></section><section class="band"><h2 id="en-13">Checking your usage</h2><p><code>GET /key_info</code> returns information about your own key (example values):</p><div class="code"><button type="button" class="copy">⧉</button><pre><code>{&quot;id&quot;: &quot;540f31dea3b17228&quot;, &quot;name&quot;: &quot;yourname&quot;, &quot;level&quot;: &quot;INTERNATIONAL_CONFERENCE&quot;,
+ &quot;level_label&quot;: &quot;国际学会&quot;, &quot;priority&quot;: 4, &quot;registered_at&quot;: &quot;2026-12-16T15:33:53+09:00&quot;,
+ &quot;request_count&quot;: 120, &quot;llm_call_count&quot;: 98, &quot;last_used_at&quot;: &quot;2026-12-16T18:02:11+09:00&quot;}</code></pre></div><p><code>request_count</code> counts all requests; <code>llm_call_count</code> counts the ones that actually called a model. <code>level_label</code> is returned in Chinese.</p></section><section class="band"><h2 id="en-14">Fine-tuning</h2><p>The service supports LoRA fine-tuning (level 3 and above), and a fine-tuned model can only be called with your own key. No base models are open for fine-tuning yet (<code>GET /v1/fine_tuning/bases</code> returns an empty list); contact the administrator if you need one. Once open, the flow is: upload JSONL training data → create a job → check progress → call the returned model name. The API is the same as OpenAI's fine-tuning API.</p></section><section class="band"><h2 id="en-15">Endpoints</h2><div class="scroll"><table><thead><tr><th>Endpoint</th><th>Description</th></tr></thead><tbody><tr><td><code>POST /v1/chat/completions</code></td><td>Chat (OpenAI-compatible), queued</td></tr><tr><td><code>POST /v1/completions</code></td><td>Completion (OpenAI-compatible), queued</td></tr><tr><td><code>POST /api/chat</code>, <code>/api/generate</code></td><td>Native Ollama API, queued</td></tr><tr><td><code>GET /v1/models</code>, <code>/api/tags</code></td><td>Available models</td></tr><tr><td><code>GET /llms_list</code></td><td>Available models with context length and default parameters</td></tr><tr><td><code>GET /key_info</code></td><td>Your key's information and usage</td></tr><tr><td><code>GET /manual</code></td><td>This manual. <code>?format=</code> takes <code>html</code> (default), <code>pdf</code>, <code>md</code> or <code>zip</code>; <code>&amp;lang=</code> takes <code>zh</code>, <code>ja</code> or <code>en</code></td></tr><tr><td><code>GET /health</code></td><td>Service status, no key needed</td></tr><tr><td><code>/v1/files</code>, <code>/v1/fine_tuning/...</code>, <code>/ft/...</code></td><td>Fine-tuning (no base models open yet)</td></tr></tbody></table></div></section></div>
+<script>
+{
+  const COPY = {zh: ["复制", "已复制"], ja: ["コピー", "コピーしました"], en: ["Copy", "Copied"]};
+  const TITLE = {zh: "实验室大模型 API 手册", ja: "研究室 LLM API マニュアル", en: "Lab LLM API manual"};
+  const langs = [...document.querySelectorAll(".lang")];
+  for (const b of document.querySelectorAll(".copy")) {
+    const l = b.closest(".lang").dataset.lang;
+    b.textContent = COPY[l][0];
+    b.addEventListener("click", async () => {
+      const code = b.nextElementSibling;
+      try {
+        if (navigator.clipboard) await navigator.clipboard.writeText(code.textContent);
+        else {  // 通过 http:// 打开时没有 clipboard API
+          const sel = getSelection();
+          sel.selectAllChildren(code);
+          const ok = document.execCommand("copy");
+          sel.removeAllRanges();
+          if (!ok) return;
+        }
+        b.textContent = COPY[l][1];
+        setTimeout(() => { b.textContent = COPY[l][0]; }, 1500);
+      } catch (e) {}
+    });
+  }
+  const show = () => {
+    const h = location.hash.slice(1);
+    let l = h.split("-")[0] || new URLSearchParams(location.search).get("lang");
+    if (!COPY[l]) {
+      const n = (navigator.language || "").toLowerCase();
+      l = n.startsWith("ja") ? "ja" : n.startsWith("zh") ? "zh" : "en";
+    }
+    for (const d of langs) d.classList.toggle("on", d.dataset.lang === l);
+    for (const a of document.querySelectorAll(".top a")) {
+      if (a.dataset.l === l) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    }
+    document.documentElement.lang = {zh: "zh-CN", ja: "ja", en: "en"}[l];
+    document.title = TITLE[l];
+    const target = h.includes("-") && document.getElementById(h);
+    if (target) target.scrollIntoView(); else if (h) window.scrollTo(0, 0);
+  };
+  window.addEventListener("hashchange", show);
+  show();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# opt-6.7b（6.7B，F16），模型自身的上下文上限 2048
+# OPT 是没有做过指令微调的基座模型：不套对话模板，prompt 原样续写，用 /v1/completions 或 /api/generate 调用
+TEMPLATE """{{ .Prompt }}"""
+PARAMETER num_ctx 2048

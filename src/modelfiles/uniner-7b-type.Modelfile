@@ -1,0 +1,15 @@
+# uniner-7b-type（6.7B，F16），模型自身的上下文上限 2048
+# /v1 接口不使用这里的 temperature 和 top_p，请求里不传时按 1 处理，请传 temperature=0
+# UniNER 官方对话格式（Vicuna 风格），用法：
+#   第 1 轮 user: "Text: <文本>"，assistant: "I've read this text."
+#   第 2 轮 user: "What describes <实体类型> in the text?"
+# 模型输出 JSON 列表，如 ["Apple", "Microsoft"]
+TEMPLATE """{{ if .System }}{{ .System }}
+{{ end }}{{ range .Messages }}{{ if eq .Role "user" }}USER: {{ .Content }}
+ASSISTANT:{{ else if eq .Role "assistant" }} {{ .Content }}</s>
+{{ end }}{{ end }}"""
+SYSTEM """A virtual assistant answers questions from a user based on the provided text."""
+PARAMETER stop "</s>"
+PARAMETER stop "USER:"
+PARAMETER num_ctx 2048
+PARAMETER temperature 0

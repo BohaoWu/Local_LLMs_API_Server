@@ -1,0 +1,24 @@
+# 复制为 users.yaml 后修改；users.yaml 含密钥，已在 .gitignore 中忽略。
+# 修改后无需重启网关，下次请求时自动生效。
+#
+# level 取值见 src/gateway/levels.py 的 KeyLevel，可写成员名、中文名或数值，数值越大越先执行：
+#   DAILY_RESEARCH           1  日常研究
+#   THESIS                   2  毕业论文
+#   DOMESTIC_CONFERENCE      3  国内学会
+#   INTERNATIONAL_CONFERENCE 4  国际学会
+#   SPECIAL                  5  特殊级别
+#   URGENT                   6  加急级别
+#
+# registered_at 为注册时间（ISO 8601），不写则以网关第一次加载该密钥的时间为准。
+# 使用次数等指标由网关自动统计，保存在 api_key_stats.json，可通过 GET /key_info 查看自己的指标。
+#
+# 客户端通过 Authorization: Bearer <key> 或 X-API-Key: <key> 携带密钥
+users:
+  - name: alice
+    key: sk-change-me-alice
+    level: THESIS
+    registered_at: 2026-04-01T09:00:00+09:00
+  - name: bob
+    key: sk-change-me-bob
+    level: DAILY_RESEARCH
+    registered_at: 2026-04-01T09:00:00+09:00
